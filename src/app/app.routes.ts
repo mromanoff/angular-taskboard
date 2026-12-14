@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
 import { Layout } from './components/layout/layout';
-import { Dashboard } from './components/dashboard/dashboard';
-import { Tasks } from './components/tasks/tasks';
 
 export const routes: Routes = [
   {
@@ -15,11 +13,12 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
-        component: Dashboard,
+        loadComponent: () =>
+          import('./components/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'tasks',
-        component: Tasks,
+        loadComponent: () => import('./components/tasks/tasks').then((m) => m.Tasks),
       },
     ],
   },
