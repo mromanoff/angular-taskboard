@@ -2,8 +2,6 @@
 
 A modern task management application built with Angular 21 and Material Design. Track your tasks with an intuitive drag-and-drop interface, organize by priority and status, and visualize your productivity with comprehensive analytics.
 
-**Live demo:** [romanoff-taskboard.vercel.app](https://romanoff-taskboard.vercel.app)
-
 ![Task board](docs/screenshot-board.png)
 
 ![Analytics dashboard](docs/screenshot-dashboard.png)
