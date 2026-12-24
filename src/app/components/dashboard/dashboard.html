@@ -45,30 +45,19 @@
 
     <section aria-labelledby="priority-title">
       <h2 id="priority-title">Open tasks by priority</h2>
-      <div class="chart">
-        <canvas
-          baseChart
-          type="bar"
-          role="img"
-          aria-labelledby="priority-title"
-          [data]="priorityData()"
-          [options]="priorityOptions()"
-        ></canvas>
-      </div>
+      <ul class="priorities">
+        @for (row of openByPriority(); track row.priority) {
+          <li [style.--priority]="'var(--' + row.priority + ')'">
+            <span>{{ row.label }}</span>
+            <strong>{{ row.count }}</strong>
+            <div aria-hidden="true"><div [style.width.%]="row.share"></div></div>
+          </li>
+        }
+      </ul>
     </section>
 
-    <section class="wide" aria-labelledby="activity-title">
-      <h2 id="activity-title">Created and completed, last 7 days</h2>
-      <div class="chart">
-        <canvas
-          baseChart
-          type="bar"
-          role="img"
-          aria-labelledby="activity-title"
-          [data]="activityData()"
-          [options]="activityOptions()"
-        ></canvas>
-      </div>
+    <section class="wide">
+      <app-stats-chart heading="Activity" [periods]="activity()" />
     </section>
   </div>
 }
