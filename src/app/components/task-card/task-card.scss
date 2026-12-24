@@ -1,0 +1,158 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  padding: 14px 16px 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: grab;
+
+  @include mat.theme(
+    (
+      density: -3,
+    )
+  );
+}
+
+:host(:active) {
+  cursor: grabbing;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+:host(.done) h3 {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+.description {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 1px 7px;
+    background: var(--wall);
+    border-radius: 3px;
+    font-size: 0.75rem;
+  }
+}
+
+.subtasks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+
+  progress {
+    flex: 1;
+    height: 4px;
+    appearance: none;
+    border: 0;
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--line);
+
+    &::-webkit-progress-bar {
+      background: var(--line);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--done);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--done);
+    }
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+// Shape as well as color, so priority doesn't rely on color alone
+.priority::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.priority.medium::before {
+  background: linear-gradient(currentColor 50%, transparent 50%);
+}
+
+.priority.high {
+  color: var(--ink);
+  font-weight: 600;
+
+  &::before {
+    background: currentColor;
+  }
+}
+
+.due.overdue {
+  color: var(--overdue);
+  font-weight: 600;
+}
+
+.comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  // Lines the button text and icons up with the card's text
+  margin: 6px -10px 0 -12px;
+
+  button {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  button[mat-icon-button] {
+    color: var(--ink-muted);
+  }
+}

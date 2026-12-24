@@ -1,0 +1,68 @@
+<h3>{{ task().title }}</h3>
+<p class="description">{{ task().description }}</p>
+
+@if (task().tags?.length) {
+  <ul class="tags" aria-label="Tags">
+    @for (tag of task().tags; track tag) {
+      <li>{{ tag }}</li>
+    }
+  </ul>
+}
+
+@if (subtaskCount() > 0) {
+  <div class="subtasks">
+    <progress
+      [value]="subtasksDone()"
+      [max]="subtaskCount()"
+      [attr.aria-label]="'Subtasks of ' + task().title"></progress>
+    <span>{{ subtasksDone() }} of {{ subtaskCount() }} subtasks</span>
+  </div>
+}
+
+<div class="meta">
+  <span class="priority" [class]="task().priority">{{ task().priority | titlecase }}</span>
+  @if (task().dueDate) {
+    <span class="due" [class.overdue]="overdue()">
+      {{ overdue() ? 'Overdue since' : 'Due' }} {{ task().dueDate | date: 'MMM d' }}
+    </span>
+  }
+  @if (commentCount() > 0) {
+    <span class="comments">
+      <mat-icon aria-hidden="true">chat_bubble_outline</mat-icon>
+      {{ commentCount() }}
+      <span class="cdk-visually-hidden">comments</span>
+    </span>
+  }
+</div>
+
+<div class="actions">
+  <button
+    mat-button
+    [attr.aria-label]="nextStep().label + ': ' + task().title"
+    (click)="move.emit(nextStep().status)">
+    {{ nextStep().label }}
+  </button>
+  @if (task().status === 'in-progress') {
+    <button
+      mat-button
+      [attr.aria-label]="'Move back to To do: ' + task().title"
+      (click)="move.emit('todo')">
+      Move back
+    </button>
+  }
+  <span class="spacer"></span>
+  <button
+    mat-icon-button
+    matTooltip="Edit"
+    [attr.aria-label]="'Edit: ' + task().title"
+    (click)="edit.emit()">
+    <mat-icon>edit</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    matTooltip="Delete"
+    [attr.aria-label]="'Delete: ' + task().title"
+    (click)="remove.emit()">
+    <mat-icon>delete</mat-icon>
+  </button>
+</div>

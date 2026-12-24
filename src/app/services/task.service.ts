@@ -1,6 +1,6 @@
 import { Injectable, signal, computed, effect } from '@angular/core';
 import { createSampleTasks } from '../data/sample-tasks';
-import { Task, TaskStatus, TaskPriority, Subtask, Comment } from '../models/task.model';
+import { isOverdue, Task, TaskStatus, TaskPriority, Subtask, Comment } from '../models/task.model';
 
 export type SortOption = 'priority-desc' | 'priority-asc' | 'due-date-asc' | 'due-date-desc' | 'created-desc' | 'created-asc';
 
@@ -37,6 +37,18 @@ export class TaskService {
   readonly sortOption = this.sortOptionSignal.asReadonly();
   readonly searchQuery = this.searchQuerySignal.asReadonly();
 
+  /** How many kinds of filter are on, search included. */
+  readonly activeFilterCount = computed(
+    () =>
+      [
+        this.filterPrioritySignal() !== 'all',
+        this.filterStatusSignal() !== 'all',
+        this.filterOverdueSignal(),
+        this.filterTagsSignal().length > 0,
+        this.searchQuerySignal().trim() !== '',
+      ].filter(Boolean).length
+  );
+
   // Filtered and sorted tasks
   private filteredAndSortedTasks = computed(() => {
     let tasks = this.tasksSignal();
@@ -57,10 +69,7 @@ export class TaskService {
     }
 
     if (filterOverdue) {
-      const now = new Date();
-      tasks = tasks.filter(task =>
-        task.dueDate && new Date(task.dueDate) < now && task.status !== 'done'
-      );
+      tasks = tasks.filter(task => isOverdue(task));
     }
 
     // Apply tag filter
@@ -131,15 +140,12 @@ export class TaskService {
 
   readonly taskStats = computed(() => {
     const tasks = this.tasksSignal();
-    const now = new Date();
     return {
       total: tasks.length,
       todo: tasks.filter(task => task.status === 'todo').length,
       inProgress: tasks.filter(task => task.status === 'in-progress').length,
       done: tasks.filter(task => task.status === 'done').length,
-      overdue: tasks.filter(task =>
-        task.dueDate && new Date(task.dueDate) < now && task.status !== 'done'
-      ).length
+      overdue: tasks.filter(task => isOverdue(task)).length
     };
   });
 

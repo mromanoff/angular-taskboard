@@ -2,8 +2,8 @@ import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatChipListboxHarness } from '@angular/material/chips/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Task } from '../../models/task.model';
@@ -17,9 +17,9 @@ describe('Tasks', () => {
   let loader: HarnessLoader;
   let el: HTMLElement;
 
-  const columns = () => Array.from(el.querySelectorAll('.kanban-column'));
+  const columns = () => Array.from(el.querySelectorAll('.column'));
   const titles = (column: number) =>
-    Array.from(columns()[column].querySelectorAll('mat-card-title')).map((t) =>
+    Array.from(columns()[column].querySelectorAll('h3')).map((t) =>
       t.textContent?.trim(),
     );
   const clickButton = (label: string) =>
@@ -100,16 +100,45 @@ describe('Tasks', () => {
     expect(titles(0)).toHaveLength(5);
   });
 
-  it('filters by the selected tags and resets the chips with Clear Filters', async () => {
-    const listbox = await loader.getHarness(MatChipListboxHarness);
-    await listbox.selectChips({ text: 'cdk' });
+  it('filters by tag, and offers to clear only while a filter is on', async () => {
+    expect(el.querySelector('.clear')).toBeNull();
+
+    const tags = await loader.getHarness(MatSelectHarness.with({ ancestor: '.tag-filter' }));
+    await tags.open();
+    await tags.clickOptions({ text: 'cdk' });
     expect(service.filterTags()).toEqual(['cdk']);
     expect(titles(0)).toEqual(['Implement drag and drop']);
+    expect(columns()[2].textContent).toContain('No tasks match your filters.');
 
-    el.querySelector<HTMLButtonElement>('.clear-filters-btn')!.click();
+    el.querySelector<HTMLButtonElement>('.clear')!.click();
     await fixture.whenStable();
-    expect(await listbox.getChips({ selected: true })).toHaveLength(0);
     expect(titles(0)).toHaveLength(5);
+    expect(el.querySelector('.clear')).toBeNull();
+  });
+
+  it('switches to the overdue tasks and back', async () => {
+    const toggle = el.querySelector<HTMLButtonElement>('.overdue-toggle')!;
+    expect(toggle.textContent).toContain('1 overdue');
+
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(columns().flatMap((_, i) => titles(i))).toEqual(['Create task list component']);
+
+    toggle.click();
+    await fixture.whenStable();
+    expect(titles(0)).toHaveLength(5);
+  });
+
+  it('shows tags, subtask progress and the comment count on a card', () => {
+    const card = columns()[1].querySelector('app-task-card')!;
+    expect(Array.from(card.querySelectorAll('.tags li')).map((t) => t.textContent)).toEqual([
+      'angular',
+      'service',
+      'signals',
+    ]);
+    expect(card.querySelector('.subtasks')?.textContent).toContain('2 of 3 subtasks');
+    expect(card.querySelector('.comments')?.textContent).toContain('1');
   });
 
   it('adds the task returned by the dialog, and nothing when it is cancelled', async () => {

@@ -1,327 +1,132 @@
-<div class="tasks-container">
-  <div class="tasks-header">
-    <div class="header-top">
-      <h1>Task Board</h1>
-      <button mat-raised-button color="primary" (click)="openAddTaskDialog()">
-        <mat-icon>add</mat-icon>
-        Add Task
+<div class="heading">
+  <h1>Tasks</h1>
+  @if (stats().overdue > 0 || filterOverdue()) {
+    <button
+      class="overdue-toggle"
+      type="button"
+      [attr.aria-pressed]="filterOverdue()"
+      (click)="toggleOverdue()">
+      {{ filterOverdue() ? 'Showing overdue only' : stats().overdue + ' overdue' }}
+    </button>
+  }
+  <button class="add" mat-flat-button (click)="openAddTaskDialog()">
+    <mat-icon>add</mat-icon>
+    Add task
+  </button>
+</div>
+
+<div class="filter-bar" role="search">
+  <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      #search
+      matInput
+      type="text"
+      aria-label="Search tasks"
+      placeholder="Search tasks"
+      [value]="searchQuery()"
+      (input)="setSearch(search.value)" />
+    @if (searchQuery()) {
+      <button matSuffix mat-icon-button aria-label="Clear search" (click)="setSearch('')">
+        <mat-icon>close</mat-icon>
       </button>
-    </div>
-    <div class="task-stats">
-      <span class="stat">Total: {{ taskStats().total }}</span>
-      <span class="stat todo">To Do: {{ taskStats().todo }}</span>
-      <span class="stat in-progress">In Progress: {{ taskStats().inProgress }}</span>
-      <span class="stat done">Done: {{ taskStats().done }}</span>
-      @if (taskStats().overdue > 0) {
-        <span class="stat overdue">Overdue: {{ taskStats().overdue }}</span>
-      }
-    </div>
-  </div>
+    }
+  </mat-form-field>
 
-  <!-- Filter and Sort Controls -->
-  <div class="filter-sort-container">
-    <!-- Search Bar -->
-    <div class="search-container">
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Search tasks</mat-label>
-        <mat-icon matPrefix>search</mat-icon>
-        <input
-          matInput
-          type="text"
-          [value]="searchQuery()"
-          (input)="onSearchQueryChange($event)"
-          placeholder="Search by title or description...">
-        @if (searchQuery()) {
-          <button matSuffix mat-icon-button aria-label="Clear search" (click)="clearSearch()">
-            <mat-icon>close</mat-icon>
-          </button>
-        }
-      </mat-form-field>
-    </div>
+  <button
+    class="filters-toggle"
+    mat-stroked-button
+    aria-controls="filters"
+    [attr.aria-expanded]="filtersOpen()"
+    (click)="filtersOpen.set(!filtersOpen())">
+    Filters and sort
+  </button>
 
-    <div class="filters-and-sort">
-      <div class="filters">
-        <h3><mat-icon>filter_list</mat-icon> Filters</h3>
-        <div class="filter-controls">
-          <mat-form-field appearance="outline">
-            <mat-label>Priority</mat-label>
-            <mat-select [value]="filterPriority()" (selectionChange)="onFilterPriorityChange($event.value)">
-              <mat-option value="all">All Priorities</mat-option>
-              <mat-option value="high">High</mat-option>
-              <mat-option value="medium">Medium</mat-option>
-              <mat-option value="low">Low</mat-option>
-            </mat-select>
-          </mat-form-field>
+  <div id="filters" class="filters" [class.open]="filtersOpen()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-select
+        aria-label="Priority"
+        [value]="filterPriority()"
+        (selectionChange)="setPriority($event.value)">
+        <mat-option value="all">Any priority</mat-option>
+        <mat-option value="high">High priority</mat-option>
+        <mat-option value="medium">Medium priority</mat-option>
+        <mat-option value="low">Low priority</mat-option>
+      </mat-select>
+    </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Status</mat-label>
-            <mat-select [value]="filterStatus()" (selectionChange)="onFilterStatusChange($event.value)">
-              <mat-option value="all">All Statuses</mat-option>
-              <mat-option value="todo">To Do</mat-option>
-              <mat-option value="in-progress">In Progress</mat-option>
-              <mat-option value="done">Done</mat-option>
-            </mat-select>
-          </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-select
+        aria-label="Status"
+        [value]="filterStatus()"
+        (selectionChange)="setStatus($event.value)">
+        <mat-option value="all">Any status</mat-option>
+        <mat-option value="todo">To do</mat-option>
+        <mat-option value="in-progress">In progress</mat-option>
+        <mat-option value="done">Done</mat-option>
+      </mat-select>
+    </mat-form-field>
 
-          <mat-checkbox
-            [checked]="filterOverdue()"
-            (change)="onFilterOverdueChange($event.checked)"
-            class="overdue-checkbox">
-            Show Only Overdue
-          </mat-checkbox>
-
-          <!-- Tag Filter -->
-          @if (allTags().length > 0) {
-            <div class="tag-filter">
-              <span class="tag-filter-label" id="tag-filter-label">
-                <mat-icon>label</mat-icon>
-                Filter by Tags:
-              </span>
-              <mat-chip-listbox
-                multiple
-                aria-labelledby="tag-filter-label"
-                [value]="filterTags()"
-                (change)="onTagFilterChange($event.value)">
-                @for (tag of allTags(); track tag) {
-                  <mat-chip-option [value]="tag">{{ tag }}</mat-chip-option>
-                }
-              </mat-chip-listbox>
-              @if (filterTags().length > 0) {
-                <span class="active-filters-count">{{ filterTags().length }} tag(s) selected</span>
-              }
-            </div>
+    @if (allTags().length > 0) {
+      <mat-form-field class="tag-filter" appearance="outline" subscriptSizing="dynamic">
+        <mat-select
+          multiple
+          aria-label="Tags"
+          placeholder="Any tag"
+          [value]="filterTags()"
+          (selectionChange)="setTags($event.value)">
+          @for (tag of allTags(); track tag) {
+            <mat-option [value]="tag">{{ tag }}</mat-option>
           }
+        </mat-select>
+      </mat-form-field>
+    }
 
-          <button mat-stroked-button (click)="clearFilters()" class="clear-filters-btn">
-            <mat-icon>clear</mat-icon>
-            Clear Filters
-          </button>
-        </div>
-      </div>
-
-      <div class="sort">
-        <h3><mat-icon>sort</mat-icon> Sort By</h3>
-        <mat-form-field appearance="outline">
-          <mat-label>Sort Option</mat-label>
-          <mat-select [value]="sortOption()" (selectionChange)="onSortOptionChange($event.value)">
-            <mat-option value="priority-desc">Priority: High to Low</mat-option>
-            <mat-option value="priority-asc">Priority: Low to High</mat-option>
-            <mat-option value="due-date-asc">Due Date: Earliest First</mat-option>
-            <mat-option value="due-date-desc">Due Date: Latest First</mat-option>
-            <mat-option value="created-desc">Created: Newest First</mat-option>
-            <mat-option value="created-asc">Created: Oldest First</mat-option>
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </div>
+    <mat-form-field class="sort" appearance="outline" subscriptSizing="dynamic">
+      <mat-select
+        aria-label="Sort by"
+        [value]="sortOption()"
+        (selectionChange)="setSort($event.value)">
+        <mat-option value="priority-desc">Highest priority first</mat-option>
+        <mat-option value="priority-asc">Lowest priority first</mat-option>
+        <mat-option value="due-date-asc">Due soonest first</mat-option>
+        <mat-option value="due-date-desc">Due latest first</mat-option>
+        <mat-option value="created-desc">Newest first</mat-option>
+        <mat-option value="created-asc">Oldest first</mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
-  <div class="kanban-board">
-    <!-- TO DO Column -->
-    <div class="kanban-column">
-      <div class="column-header todo-header">
-        <mat-icon>list</mat-icon>
-        <h2>To Do</h2>
-        <span class="count">{{ tasksByStatus().todo.length }}</span>
-      </div>
-      <div
-        class="column-content"
-        cdkDropList
-        #todoList="cdkDropList"
-        [cdkDropListData]="tasksByStatus().todo"
-        [cdkDropListConnectedTo]="[inProgressList, doneList]"
-        (cdkDropListDropped)="drop($event, 'todo')">
-        @for (task of tasksByStatus().todo; track task.id) {
-          <mat-card class="task-card" cdkDrag>
-            <mat-card-header>
-              <mat-card-title>{{ task.title }}</mat-card-title>
-              <mat-chip [color]="getPriorityColor(task.priority)" class="priority-chip">
-                {{ task.priority }}
-              </mat-chip>
-            </mat-card-header>
-            <mat-card-content>
-              <p class="task-description">{{ task.description }}</p>
-              <div class="task-meta">
-                <span class="due-date" [class.overdue]="isOverdue(task)">
-                  <mat-icon>calendar_today</mat-icon>
-                  {{ formatDate(task.dueDate) }}
-                </span>
-              </div>
-            </mat-card-content>
-            <mat-card-actions>
-              <button
-                mat-icon-button
-                (click)="openEditTaskDialog(task)"
-                matTooltip="Edit"
-                [attr.aria-label]="'Edit: ' + task.title">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button
-                mat-icon-button
-                color="primary"
-                (click)="updateTaskStatus(task.id, 'in-progress')"
-                matTooltip="Start Task"
-                [attr.aria-label]="'Start Task: ' + task.title">
-                <mat-icon>play_arrow</mat-icon>
-              </button>
-              <button
-                mat-icon-button
-                color="warn"
-                (click)="deleteTask(task.id)"
-                matTooltip="Delete"
-                [attr.aria-label]="'Delete: ' + task.title">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </mat-card-actions>
-          </mat-card>
-        }
-        @empty {
-          <div class="empty-state">
-            <mat-icon>check_circle</mat-icon>
-            <p>No tasks to do</p>
-          </div>
-        }
-      </div>
-    </div>
+  @if (activeFilterCount() > 0) {
+    <button class="clear" mat-button (click)="clearFilters()">Clear filters</button>
+  }
+</div>
 
-    <!-- IN PROGRESS Column -->
-    <div class="kanban-column">
-      <div class="column-header in-progress-header">
-        <mat-icon>schedule</mat-icon>
-        <h2>In Progress</h2>
-        <span class="count">{{ tasksByStatus().inProgress.length }}</span>
-      </div>
+<div class="board" cdkDropListGroup>
+  @for (column of columns(); track column.status) {
+    <section class="column" [class]="column.status" [attr.aria-label]="column.title">
+      <h2>
+        {{ column.title }}
+        <span class="count">{{ column.tasks.length }}</span>
+      </h2>
       <div
-        class="column-content"
+        class="cards"
         cdkDropList
-        #inProgressList="cdkDropList"
-        [cdkDropListData]="tasksByStatus().inProgress"
-        [cdkDropListConnectedTo]="[todoList, doneList]"
-        (cdkDropListDropped)="drop($event, 'in-progress')">
-        @for (task of tasksByStatus().inProgress; track task.id) {
-          <mat-card class="task-card" cdkDrag>
-            <mat-card-header>
-              <mat-card-title>{{ task.title }}</mat-card-title>
-              <mat-chip [color]="getPriorityColor(task.priority)" class="priority-chip">
-                {{ task.priority }}
-              </mat-chip>
-            </mat-card-header>
-            <mat-card-content>
-              <p class="task-description">{{ task.description }}</p>
-              <div class="task-meta">
-                <span class="due-date" [class.overdue]="isOverdue(task)">
-                  <mat-icon>calendar_today</mat-icon>
-                  {{ formatDate(task.dueDate) }}
-                </span>
-              </div>
-            </mat-card-content>
-            <mat-card-actions>
-              <button
-                mat-icon-button
-                (click)="openEditTaskDialog(task)"
-                matTooltip="Edit"
-                [attr.aria-label]="'Edit: ' + task.title">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button
-                mat-icon-button
-                (click)="updateTaskStatus(task.id, 'todo')"
-                matTooltip="Move to To Do"
-                [attr.aria-label]="'Move to To Do: ' + task.title">
-                <mat-icon>arrow_back</mat-icon>
-              </button>
-              <button
-                mat-icon-button
-                color="primary"
-                (click)="updateTaskStatus(task.id, 'done')"
-                matTooltip="Complete"
-                [attr.aria-label]="'Complete: ' + task.title">
-                <mat-icon>check</mat-icon>
-              </button>
-              <button
-                mat-icon-button
-                color="warn"
-                (click)="deleteTask(task.id)"
-                matTooltip="Delete"
-                [attr.aria-label]="'Delete: ' + task.title">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </mat-card-actions>
-          </mat-card>
-        }
-        @empty {
-          <div class="empty-state">
-            <mat-icon>hourglass_empty</mat-icon>
-            <p>No tasks in progress</p>
-          </div>
+        [cdkDropListData]="column.tasks"
+        (cdkDropListDropped)="drop($event, column.status)">
+        @for (task of column.tasks; track task.id) {
+          <app-task-card
+            cdkDrag
+            [task]="task"
+            (move)="moveTask(task, $event)"
+            (edit)="openEditTaskDialog(task)"
+            (remove)="deleteTask(task)" />
+        } @empty {
+          <p class="empty">
+            {{ activeFilterCount() > 0 ? 'No tasks match your filters.' : column.empty }}
+          </p>
         }
       </div>
-    </div>
-
-    <!-- DONE Column -->
-    <div class="kanban-column">
-      <div class="column-header done-header">
-        <mat-icon>check_circle</mat-icon>
-        <h2>Done</h2>
-        <span class="count">{{ tasksByStatus().done.length }}</span>
-      </div>
-      <div
-        class="column-content"
-        cdkDropList
-        #doneList="cdkDropList"
-        [cdkDropListData]="tasksByStatus().done"
-        [cdkDropListConnectedTo]="[todoList, inProgressList]"
-        (cdkDropListDropped)="drop($event, 'done')">
-        @for (task of tasksByStatus().done; track task.id) {
-          <mat-card class="task-card done-card" cdkDrag>
-            <mat-card-header>
-              <mat-card-title>{{ task.title }}</mat-card-title>
-              <mat-chip [color]="getPriorityColor(task.priority)" class="priority-chip">
-                {{ task.priority }}
-              </mat-chip>
-            </mat-card-header>
-            <mat-card-content>
-              <p class="task-description">{{ task.description }}</p>
-              <div class="task-meta">
-                <span class="due-date">
-                  <mat-icon>calendar_today</mat-icon>
-                  {{ formatDate(task.dueDate) }}
-                </span>
-              </div>
-            </mat-card-content>
-            <mat-card-actions>
-              <button
-                mat-icon-button
-                (click)="openEditTaskDialog(task)"
-                matTooltip="Edit"
-                [attr.aria-label]="'Edit: ' + task.title">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button
-                mat-icon-button
-                (click)="updateTaskStatus(task.id, 'in-progress')"
-                matTooltip="Reopen"
-                [attr.aria-label]="'Reopen: ' + task.title">
-                <mat-icon>replay</mat-icon>
-              </button>
-              <button
-                mat-icon-button
-                color="warn"
-                (click)="deleteTask(task.id)"
-                matTooltip="Delete"
-                [attr.aria-label]="'Delete: ' + task.title">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </mat-card-actions>
-          </mat-card>
-        }
-        @empty {
-          <div class="empty-state">
-            <mat-icon>pending_actions</mat-icon>
-            <p>No completed tasks</p>
-          </div>
-        }
-      </div>
-    </div>
-  </div>
+    </section>
+  }
 </div>

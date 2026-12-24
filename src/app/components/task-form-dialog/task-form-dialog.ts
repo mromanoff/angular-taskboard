@@ -1,38 +1,33 @@
-import { Component, inject, signal } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-  FormControl,
-} from '@angular/forms';
-import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { DatePipe } from '@angular/common';
+import { COMMA, ENTER } from '@angular/cdk/keycodes';
+import { Component, computed, inject, signal } from '@angular/core';
+import { form, FormField, FormRoot, minLength, required } from '@angular/forms/signals';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatIconModule } from '@angular/material/icon';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { Task, TaskPriority, TaskStatus, Subtask, Comment } from '../../models/task.model';
-import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { MatChipInputEvent } from '@angular/material/chips';
+import { Comment, Subtask, Task, TaskPriority, TaskStatus } from '../../models/task.model';
 
 export interface TaskFormDialogData {
   task?: Task;
   mode: 'create' | 'edit';
 }
 
-export interface TaskFormResult {
+interface TaskFormModel {
   title: string;
   description: string;
   priority: TaskPriority;
   status: TaskStatus;
   dueDate: Date | null;
+}
+
+export interface TaskFormResult extends TaskFormModel {
   tags: string[];
   subtasks: Subtask[];
   comments: Comment[];
@@ -41,164 +36,111 @@ export interface TaskFormResult {
 @Component({
   selector: 'app-task-form-dialog',
   imports: [
-    TitleCasePipe,
-    ReactiveFormsModule,
+    DatePipe,
+    FormField,
+    FormRoot,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatChipsModule,
+    MatDatepickerModule,
     MatDialogModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatSelectModule,
-    MatButtonModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatChipsModule,
-    MatIconModule,
-    MatCheckboxModule,
-    MatExpansionModule,
   ],
+  providers: [provideNativeDateAdapter()],
   templateUrl: './task-form-dialog.html',
   styleUrl: './task-form-dialog.scss',
 })
 export class TaskFormDialog {
-  private fb = inject(FormBuilder);
-  private dialogRef = inject(MatDialogRef<TaskFormDialog>);
-  readonly data = inject<TaskFormDialogData>(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject<MatDialogRef<TaskFormDialog, TaskFormResult>>(MatDialogRef);
+  private readonly task = inject<TaskFormDialogData>(MAT_DIALOG_DATA).task;
 
-  taskForm: FormGroup;
-  isEditMode: boolean;
+  protected readonly heading = this.task ? 'Edit task' : 'Add task';
+  protected readonly submitLabel = this.task ? 'Save changes' : 'Add task';
+  protected readonly separatorKeys = [ENTER, COMMA] as const;
 
-  priorities: TaskPriority[] = ['low', 'medium', 'high'];
-  statuses: TaskStatus[] = ['todo', 'in-progress', 'done'];
+  // The signal is the source of truth: the form reads from it and writes back to it
+  private readonly model = signal<TaskFormModel>({
+    title: this.task?.title ?? '',
+    description: this.task?.description ?? '',
+    priority: this.task?.priority ?? 'medium',
+    status: this.task?.status ?? 'todo',
+    // Tasks loaded from localStorage have their dates as strings
+    dueDate: this.task?.dueDate ? new Date(this.task.dueDate) : null,
+  });
 
-  // Tags
-  tags = signal<string[]>([]);
-  readonly separatorKeysCodes = [ENTER, COMMA] as const;
+  protected readonly taskForm = form(
+    this.model,
+    (path) => {
+      required(path.title, { message: 'Enter a title' });
+      minLength(path.title, 3, { message: 'Use at least 3 characters' });
+      required(path.description, { message: 'Enter a description' });
+      minLength(path.description, 10, { message: 'Use at least 10 characters' });
+    },
+    {
+      submission: {
+        action: async () => {
+          this.dialogRef.close({
+            ...this.model(),
+            tags: this.tags(),
+            subtasks: this.subtasks(),
+            comments: this.comments(),
+          });
+        },
+      },
+    },
+  );
 
-  // Subtasks
-  subtasks = signal<Subtask[]>([]);
-  newSubtaskControl = new FormControl('');
+  readonly tags = signal<string[]>(this.task?.tags ?? []);
+  readonly subtasks = signal<Subtask[]>(this.task?.subtasks ?? []);
+  readonly comments = signal<Comment[]>(this.task?.comments ?? []);
+  readonly subtasksDone = computed(() => this.subtasks().filter((s) => s.completed).length);
 
-  // Comments
-  comments = signal<Comment[]>([]);
-  newCommentControl = new FormControl('');
-
-  constructor() {
-    const data = this.data;
-    this.isEditMode = data.mode === 'edit';
-
-    this.taskForm = this.fb.group({
-      title: [data.task?.title || '', [Validators.required, Validators.minLength(3)]],
-      description: [data.task?.description || '', [Validators.required, Validators.minLength(10)]],
-      priority: [data.task?.priority || 'medium', Validators.required],
-      status: [data.task?.status || 'todo', Validators.required],
-      dueDate: [data.task?.dueDate || null],
-    });
-
-    // Initialize tags, subtasks, and comments from task data
-    if (data.task) {
-      this.tags.set(data.task.tags ?? []);
-      this.subtasks.set(data.task.subtasks ?? []);
-      this.comments.set(data.task.comments ?? []);
-    }
-  }
-
-  get title() {
-    return this.taskForm.get('title');
-  }
-
-  get description() {
-    return this.taskForm.get('description');
-  }
-
-  // Tag management
   addTag(event: MatChipInputEvent): void {
-    const value = (event.value || '').trim();
-    if (value) {
-      this.tags.update((tags) => [...tags, value]);
+    const tag = event.value.trim();
+    if (tag) {
+      this.tags.update((tags) => (tags.includes(tag) ? tags : [...tags, tag]));
     }
-    event.chipInput!.clear();
+    event.chipInput.clear();
   }
 
   removeTag(tag: string): void {
     this.tags.update((tags) => tags.filter((t) => t !== tag));
   }
 
-  // Subtask management
-  addSubtask(): void {
-    const title = this.newSubtaskControl.value?.trim();
-    if (title) {
-      const newSubtask: Subtask = {
-        id: `subtask-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        title,
-        completed: false,
-        createdAt: new Date(),
-      };
-      this.subtasks.update((subtasks) => [...subtasks, newSubtask]);
-      this.newSubtaskControl.reset();
-    }
+  addSubtask(field: HTMLInputElement): void {
+    const title = field.value.trim();
+    if (!title) return;
+    this.subtasks.update((subtasks) => [
+      ...subtasks,
+      { id: crypto.randomUUID(), title, completed: false, createdAt: new Date() },
+    ]);
+    field.value = '';
   }
 
-  toggleSubtask(subtask: Subtask): void {
+  toggleSubtask(id: string): void {
     this.subtasks.update((subtasks) =>
-      subtasks.map((s) => (s.id === subtask.id ? { ...s, completed: !s.completed } : s)),
+      subtasks.map((s) => (s.id === id ? { ...s, completed: !s.completed } : s)),
     );
   }
 
-  deleteSubtask(subtaskId: string): void {
-    this.subtasks.update((subtasks) => subtasks.filter((s) => s.id !== subtaskId));
+  deleteSubtask(id: string): void {
+    this.subtasks.update((subtasks) => subtasks.filter((s) => s.id !== id));
   }
 
-  // Comment management
-  addComment(): void {
-    const text = this.newCommentControl.value?.trim();
-    if (text) {
-      const newComment: Comment = {
-        id: `comment-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        text,
-        author: 'User',
-        createdAt: new Date(),
-      };
-      this.comments.update((comments) => [...comments, newComment]);
-      this.newCommentControl.reset();
-    }
+  addComment(field: HTMLTextAreaElement): void {
+    const text = field.value.trim();
+    if (!text) return;
+    this.comments.update((comments) => [
+      ...comments,
+      { id: crypto.randomUUID(), text, author: 'User', createdAt: new Date() },
+    ]);
+    field.value = '';
   }
 
-  deleteComment(commentId: string): void {
-    this.comments.update((comments) => comments.filter((c) => c.id !== commentId));
-  }
-
-  formatDate(date: Date): string {
-    return new Date(date).toLocaleString();
-  }
-
-  getSubtaskProgress(): number {
-    const total = this.subtasks().length;
-    if (total === 0) return 0;
-    const completed = this.subtasks().filter((s) => s.completed).length;
-    return Math.round((completed / total) * 100);
-  }
-
-  onSubmit(): void {
-    if (this.taskForm.valid) {
-      const formValue = this.taskForm.value;
-      const result: TaskFormResult = {
-        ...formValue,
-        tags: this.tags(),
-        subtasks: this.subtasks(),
-        comments: this.comments(),
-      };
-      this.dialogRef.close(result);
-    }
-  }
-
-  onCancel(): void {
-    this.dialogRef.close();
-  }
-
-  getDialogTitle(): string {
-    return this.isEditMode ? 'Edit Task' : 'Add New Task';
-  }
-
-  getSubmitButtonText(): string {
-    return this.isEditMode ? 'Update' : 'Create';
+  deleteComment(id: string): void {
+    this.comments.update((comments) => comments.filter((c) => c.id !== id));
   }
 }

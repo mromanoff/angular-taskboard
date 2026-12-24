@@ -1,208 +1,137 @@
-<h2 mat-dialog-title>{{ getDialogTitle() }}</h2>
+<h2 mat-dialog-title>{{ heading }}</h2>
 
 <mat-dialog-content>
-  <form [formGroup]="taskForm" class="task-form">
-    <!-- Basic Information -->
-    <mat-form-field appearance="outline" class="full-width">
+  <form id="task-form" [formRoot]="taskForm">
+    <mat-form-field appearance="outline">
       <mat-label>Title</mat-label>
-      <input matInput formControlName="title" placeholder="Enter task title" required />
-      @if (title?.invalid && title?.touched) {
-        <mat-error>
-          @if (title?.hasError('required')) { Title is required } @if
-          (title?.hasError('minlength')) { Title must be at least 3 characters }
-        </mat-error>
+      <input matInput [formField]="taskForm.title" />
+      @for (error of taskForm.title().errors(); track error.kind) {
+        <mat-error>{{ error.message }}</mat-error>
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="full-width">
+    <mat-form-field appearance="outline">
       <mat-label>Description</mat-label>
-      <textarea
-        matInput
-        formControlName="description"
-        placeholder="Enter task description"
-        rows="4"
-        required></textarea>
-      @if (description?.invalid && description?.touched) {
-        <mat-error>
-          @if (description?.hasError('required')) { Description is required } @if
-          (description?.hasError('minlength')) { Description must be at least 10 characters }
-        </mat-error>
+      <textarea matInput rows="3" [formField]="taskForm.description"></textarea>
+      @for (error of taskForm.description().errors(); track error.kind) {
+        <mat-error>{{ error.message }}</mat-error>
       }
     </mat-form-field>
 
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="half-width">
+    <div class="row">
+      <mat-form-field appearance="outline">
         <mat-label>Priority</mat-label>
-        <mat-select formControlName="priority" required>
-          @for (priority of priorities; track priority) {
-            <mat-option [value]="priority">
-              {{ priority | titlecase }}
-            </mat-option>
-          }
+        <mat-select [formField]="taskForm.priority">
+          <mat-option value="high">High</mat-option>
+          <mat-option value="medium">Medium</mat-option>
+          <mat-option value="low">Low</mat-option>
         </mat-select>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="half-width">
+      <mat-form-field appearance="outline">
         <mat-label>Status</mat-label>
-        <mat-select formControlName="status" required>
-          @for (status of statuses; track status) {
-            <mat-option [value]="status">
-              {{ status === 'in-progress' ? 'In Progress' : (status | titlecase) }}
-            </mat-option>
-          }
+        <mat-select [formField]="taskForm.status">
+          <mat-option value="todo">To do</mat-option>
+          <mat-option value="in-progress">In progress</mat-option>
+          <mat-option value="done">Done</mat-option>
         </mat-select>
       </mat-form-field>
-    </div>
 
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Due Date</mat-label>
-      <input
-        matInput
-        [matDatepicker]="picker"
-        formControlName="dueDate"
-        placeholder="Select due date" />
-      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-      <mat-datepicker #picker></mat-datepicker>
-    </mat-form-field>
-
-    <!-- Tags -->
-    <div class="section">
-      <h3 class="section-title">
-        <mat-icon>label</mat-icon>
-        Tags
-      </h3>
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Add tags</mat-label>
-        <mat-chip-grid #chipGrid>
-          @for (tag of tags(); track tag) {
-            <mat-chip-row (removed)="removeTag(tag)">
-              {{ tag }}
-              <button matChipRemove [attr.aria-label]="'Remove tag ' + tag">
-                <mat-icon>cancel</mat-icon>
-              </button>
-            </mat-chip-row>
-          }
-        </mat-chip-grid>
-        <input
-          placeholder="Type and press Enter..."
-          [matChipInputFor]="chipGrid"
-          [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
-          (matChipInputTokenEnd)="addTag($event)" />
-        <mat-hint>Press Enter or comma to add tags</mat-hint>
+      <mat-form-field appearance="outline">
+        <mat-label>Due date</mat-label>
+        <input matInput [matDatepicker]="picker" [formField]="taskForm.dueDate" />
+        <mat-datepicker-toggle matSuffix [for]="picker" />
+        <mat-datepicker #picker />
+        @for (error of taskForm.dueDate().errors(); track error.kind) {
+          <mat-error>Enter a date like 12/31/2026</mat-error>
+        }
       </mat-form-field>
     </div>
 
-    <!-- Subtasks -->
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>checklist</mat-icon>
-          <span>Subtasks</span>
-          @if (subtasks().length > 0) {
-            <span class="badge">{{ getSubtaskProgress() }}% complete</span>
-          }
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-
-      <div class="subtasks-section">
-        <div class="add-subtask">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>New subtask</mat-label>
-            <input
-              matInput
-              [formControl]="newSubtaskControl"
-              placeholder="Enter subtask title"
-              (keyup.enter)="addSubtask()" />
-          </mat-form-field>
-          <button mat-mini-fab color="primary" (click)="addSubtask()" type="button" aria-label="Add subtask">
-            <mat-icon>add</mat-icon>
-          </button>
-        </div>
-
-        @if (subtasks().length > 0) {
-          <div class="subtasks-list">
-            @for (subtask of subtasks(); track subtask.id) {
-              <div class="subtask-item">
-                <mat-checkbox
-                  [checked]="subtask.completed"
-                  (change)="toggleSubtask(subtask)">
-                  <span [class.completed]="subtask.completed">{{ subtask.title }}</span>
-                </mat-checkbox>
-                <button mat-icon-button color="warn" (click)="deleteSubtask(subtask.id)" type="button" [attr.aria-label]="'Delete subtask ' + subtask.title">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </div>
-            }
-          </div>
-        } @else {
-          <p class="empty-message">No subtasks yet. Add one above!</p>
+    <mat-form-field appearance="outline">
+      <mat-label>Tags</mat-label>
+      <mat-chip-grid #chipGrid aria-label="Tags">
+        @for (tag of tags(); track tag) {
+          <mat-chip-row (removed)="removeTag(tag)">
+            {{ tag }}
+            <button matChipRemove type="button" [attr.aria-label]="'Remove tag ' + tag">
+              <mat-icon>cancel</mat-icon>
+            </button>
+          </mat-chip-row>
         }
-      </div>
-    </mat-expansion-panel>
-
-    <!-- Comments -->
-    <mat-expansion-panel>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <mat-icon>comment</mat-icon>
-          <span>Comments</span>
-          @if (comments().length > 0) {
-            <span class="badge">{{ comments().length }}</span>
-          }
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-
-      <div class="comments-section">
-        <div class="add-comment">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Add a comment</mat-label>
-            <textarea
-              matInput
-              [formControl]="newCommentControl"
-              placeholder="Write your comment..."
-              rows="2"></textarea>
-          </mat-form-field>
-          <button mat-raised-button color="primary" (click)="addComment()" type="button">
-            <mat-icon>send</mat-icon>
-            Add Comment
-          </button>
-        </div>
-
-        @if (comments().length > 0) {
-          <div class="comments-list">
-            @for (comment of comments(); track comment.id) {
-              <div class="comment-item">
-                <div class="comment-header">
-                  <span class="comment-author">{{ comment.author }}</span>
-                  <span class="comment-date">{{ formatDate(comment.createdAt) }}</span>
-                  <button
-                    mat-icon-button
-                    color="warn"
-                    (click)="deleteComment(comment.id)"
-                    aria-label="Delete comment"
-                    type="button">
-                    <mat-icon>delete</mat-icon>
-                  </button>
-                </div>
-                <p class="comment-text">{{ comment.text }}</p>
-              </div>
-            }
-          </div>
-        } @else {
-          <p class="empty-message">No comments yet. Add one above!</p>
-        }
-      </div>
-    </mat-expansion-panel>
+      </mat-chip-grid>
+      <input
+        placeholder="Add a tag"
+        [matChipInputFor]="chipGrid"
+        [matChipInputSeparatorKeyCodes]="separatorKeys"
+        (matChipInputTokenEnd)="addTag($event)" />
+      <mat-hint>Press Enter or comma after each tag</mat-hint>
+    </mat-form-field>
   </form>
+
+  <section aria-labelledby="subtasks-title">
+    <h3 id="subtasks-title">
+      Subtasks
+      @if (subtasks().length > 0) {
+        <span>{{ subtasksDone() }} of {{ subtasks().length }} done</span>
+      }
+    </h3>
+    @for (subtask of subtasks(); track subtask.id) {
+      <div class="subtask">
+        <mat-checkbox [checked]="subtask.completed" (change)="toggleSubtask(subtask.id)">
+          {{ subtask.title }}
+        </mat-checkbox>
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="'Delete subtask ' + subtask.title"
+          (click)="deleteSubtask(subtask.id)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    }
+    <div class="add">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>New subtask</mat-label>
+        <input #subtaskField matInput (keydown.enter)="addSubtask(subtaskField)" />
+      </mat-form-field>
+      <button mat-stroked-button type="button" (click)="addSubtask(subtaskField)">
+        Add subtask
+      </button>
+    </div>
+  </section>
+
+  <section aria-labelledby="comments-title">
+    <h3 id="comments-title">Comments</h3>
+    @for (comment of comments(); track comment.id) {
+      <div class="comment">
+        <div>
+          <strong>{{ comment.author }}</strong>
+          <time>{{ comment.createdAt | date: 'MMM d, h:mm a' }}</time>
+          <p>{{ comment.text }}</p>
+        </div>
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Delete comment"
+          (click)="deleteComment(comment.id)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    }
+    <div class="add">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>New comment</mat-label>
+        <textarea #commentField matInput rows="1"></textarea>
+      </mat-form-field>
+      <button mat-stroked-button type="button" (click)="addComment(commentField)">
+        Add comment
+      </button>
+    </div>
+  </section>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button (click)="onCancel()">Cancel</button>
-  <button
-    mat-raised-button
-    color="primary"
-    (click)="onSubmit()"
-    [disabled]="!taskForm.valid">
-    {{ getSubmitButtonText() }}
-  </button>
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="submit" form="task-form">{{ submitLabel }}</button>
 </mat-dialog-actions>

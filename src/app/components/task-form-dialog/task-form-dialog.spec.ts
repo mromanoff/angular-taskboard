@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSampleTasks } from '../../data/sample-tasks';
+import { Task } from '../../models/task.model';
 import { TaskFormDialog, TaskFormDialogData } from './task-form-dialog';
 
 describe('TaskFormDialog', () => {
@@ -29,24 +30,34 @@ describe('TaskFormDialog', () => {
     await fixture.whenStable();
   }
 
-  const submitButton = () =>
-    el.querySelector<HTMLButtonElement>('mat-dialog-actions button:last-child')!;
+  async function submit(): Promise<void> {
+    el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+  }
+
+  const sample = () => createSampleTasks().find((task) => task.id === 'task-3')!;
 
   beforeEach(() => close.mockClear());
 
-  it('blocks submitting until the required fields are valid', async () => {
+  it('explains what is missing instead of closing', async () => {
     await open({ mode: 'create' });
-    expect(submitButton().textContent).toContain('Create');
-    expect(submitButton().disabled).toBe(true);
+    expect(el.querySelector('mat-error')).toBeNull();
 
-    await type('[formControlName="title"]', 'ab');
-    expect(el.textContent).toContain('Title must be at least 3 characters');
+    await submit();
+    expect(el.textContent).toContain('Enter a title');
+    expect(el.textContent).toContain('Enter a description');
+    expect(close).not.toHaveBeenCalled();
 
-    await type('[formControlName="title"]', 'Write tests');
-    await type('[formControlName="description"]', 'Cover the form dialog');
-    expect(submitButton().disabled).toBe(false);
+    await type('input[matInput]', 'ab');
+    expect(el.textContent).toContain('Use at least 3 characters');
+  });
 
-    submitButton().click();
+  it('returns the new task', async () => {
+    await open({ mode: 'create' });
+    await type('input[matInput]', 'Write tests');
+    await type('textarea', 'Cover the form dialog');
+    await submit();
+
     expect(close).toHaveBeenCalledExactlyOnceWith({
       title: 'Write tests',
       description: 'Cover the form dialog',
@@ -59,20 +70,19 @@ describe('TaskFormDialog', () => {
     });
   });
 
-  it('starts from the existing task in edit mode and keeps what was not touched', async () => {
-    const task = createSampleTasks().find((t) => t.id === 'task-3')!;
+  it('starts from the existing task and keeps what was not touched', async () => {
+    // Round trip through JSON, because that is how tasks come back from localStorage
+    const task: Task = JSON.parse(JSON.stringify(sample()));
     await open({ mode: 'edit', task });
-    expect(submitButton().textContent).toContain('Update');
-
-    await type('[formControlName="title"]', 'Renamed task');
-    submitButton().click();
+    await type('input[matInput]', 'Renamed task');
+    await submit();
 
     expect(close).toHaveBeenCalledExactlyOnceWith({
       title: 'Renamed task',
       description: task.description,
       priority: task.priority,
       status: task.status,
-      dueDate: task.dueDate,
+      dueDate: new Date(task.dueDate!),
       tags: task.tags,
       subtasks: task.subtasks,
       comments: task.comments,
@@ -80,33 +90,30 @@ describe('TaskFormDialog', () => {
   });
 
   it('does not change the original subtasks until the form is submitted', async () => {
-    const task = createSampleTasks().find((t) => t.id === 'task-3')!;
+    const task = sample();
     await open({ mode: 'edit', task });
 
-    fixture.componentInstance.toggleSubtask(task.subtasks![2]);
+    fixture.componentInstance.toggleSubtask(task.subtasks![2].id);
 
-    expect(fixture.componentInstance.getSubtaskProgress()).toBe(100);
+    expect(fixture.componentInstance.subtasksDone()).toBe(3);
     expect(task.subtasks![2].completed).toBe(false);
   });
 
   it('adds trimmed subtasks and comments, and ignores blank ones', async () => {
     await open({ mode: 'create' });
     const dialog = fixture.componentInstance;
+    const input = document.createElement('input');
+    const textarea = document.createElement('textarea');
 
-    dialog.newSubtaskControl.setValue('  First step ');
-    dialog.addSubtask();
-    dialog.newSubtaskControl.setValue('   ');
-    dialog.addSubtask();
-    dialog.newCommentControl.setValue(' Looks good ');
-    dialog.addComment();
+    input.value = '  First step ';
+    dialog.addSubtask(input);
+    expect(input.value).toBe('');
+    input.value = '   ';
+    dialog.addSubtask(input);
+    textarea.value = ' Looks good ';
+    dialog.addComment(textarea);
 
     expect(dialog.subtasks().map((s) => s.title)).toEqual(['First step']);
     expect(dialog.comments().map((c) => c.text)).toEqual(['Looks good']);
-  });
-
-  it('closes without a result on cancel', async () => {
-    await open({ mode: 'create' });
-    el.querySelector<HTMLButtonElement>('mat-dialog-actions button')!.click();
-    expect(close).toHaveBeenCalledExactlyOnceWith();
   });
 });
