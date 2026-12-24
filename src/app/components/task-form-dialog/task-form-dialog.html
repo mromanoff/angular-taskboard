@@ -64,7 +64,8 @@
         placeholder="Add a tag"
         [matChipInputFor]="chipGrid"
         [matChipInputSeparatorKeyCodes]="separatorKeys"
-        (matChipInputTokenEnd)="addTag($event)" />
+        (matChipInputTokenEnd)="addTag($event)"
+      />
       <mat-hint>Press Enter or comma after each tag</mat-hint>
     </mat-form-field>
   </form>
@@ -85,7 +86,8 @@
           mat-icon-button
           type="button"
           [attr.aria-label]="'Delete subtask ' + subtask.title"
-          (click)="deleteSubtask(subtask.id)">
+          (click)="deleteSubtask(subtask.id)"
+        >
           <mat-icon>delete</mat-icon>
         </button>
       </div>
@@ -114,7 +116,8 @@
           mat-icon-button
           type="button"
           aria-label="Delete comment"
-          (click)="deleteComment(comment.id)">
+          (click)="deleteComment(comment.id)"
+        >
           <mat-icon>delete</mat-icon>
         </button>
       </div>

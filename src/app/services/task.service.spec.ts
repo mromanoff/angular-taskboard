@@ -148,7 +148,7 @@ describe('TaskService', () => {
 
   describe('Filtering', () => {
     beforeEach(() => {
-      service.getAllTasks().forEach(task => service.deleteTask(task.id));
+      service.getAllTasks().forEach((task) => service.deleteTask(task.id));
 
       service.addTask({
         title: 'High Priority Todo',
@@ -186,38 +186,26 @@ describe('TaskService', () => {
     it('should filter by priority', () => {
       service.setFilterPriority('high');
       const tasksByStatus = service.tasksByStatus();
-      const allTasks = [
-        ...tasksByStatus.todo,
-        ...tasksByStatus.inProgress,
-        ...tasksByStatus.done,
-      ];
+      const allTasks = [...tasksByStatus.todo, ...tasksByStatus.inProgress, ...tasksByStatus.done];
 
-      expect(allTasks.every(task => task.priority === 'high')).toBe(true);
+      expect(allTasks.every((task) => task.priority === 'high')).toBe(true);
     });
 
     it('should filter by status', () => {
       service.setFilterStatus('done');
       const tasksByStatus = service.tasksByStatus();
-      const allTasks = [
-        ...tasksByStatus.todo,
-        ...tasksByStatus.inProgress,
-        ...tasksByStatus.done,
-      ];
+      const allTasks = [...tasksByStatus.todo, ...tasksByStatus.inProgress, ...tasksByStatus.done];
 
-      expect(allTasks.every(task => task.status === 'done')).toBe(true);
+      expect(allTasks.every((task) => task.status === 'done')).toBe(true);
     });
 
     it('should filter overdue tasks', () => {
       service.setFilterOverdue(true);
       const tasksByStatus = service.tasksByStatus();
-      const allTasks = [
-        ...tasksByStatus.todo,
-        ...tasksByStatus.inProgress,
-        ...tasksByStatus.done,
-      ];
+      const allTasks = [...tasksByStatus.todo, ...tasksByStatus.inProgress, ...tasksByStatus.done];
 
       const now = new Date();
-      allTasks.forEach(task => {
+      allTasks.forEach((task) => {
         if (task.dueDate && task.status !== 'done') {
           expect(new Date(task.dueDate) < now).toBe(true);
         }
@@ -241,7 +229,7 @@ describe('TaskService', () => {
 
   describe('Search', () => {
     beforeEach(() => {
-      service.getAllTasks().forEach(task => service.deleteTask(task.id));
+      service.getAllTasks().forEach((task) => service.deleteTask(task.id));
 
       service.addTask({
         title: 'Angular Material Setup',
@@ -271,24 +259,16 @@ describe('TaskService', () => {
     it('should search by title', () => {
       service.setSearchQuery('Angular');
       const tasksByStatus = service.tasksByStatus();
-      const allTasks = [
-        ...tasksByStatus.todo,
-        ...tasksByStatus.inProgress,
-        ...tasksByStatus.done,
-      ];
+      const allTasks = [...tasksByStatus.todo, ...tasksByStatus.inProgress, ...tasksByStatus.done];
 
       expect(allTasks.length).toBeGreaterThan(0);
-      expect(allTasks.some(task => task.title.toLowerCase().includes('angular'))).toBe(true);
+      expect(allTasks.some((task) => task.title.toLowerCase().includes('angular'))).toBe(true);
     });
 
     it('should search by description', () => {
       service.setSearchQuery('dashboard');
       const tasksByStatus = service.tasksByStatus();
-      const allTasks = [
-        ...tasksByStatus.todo,
-        ...tasksByStatus.inProgress,
-        ...tasksByStatus.done,
-      ];
+      const allTasks = [...tasksByStatus.todo, ...tasksByStatus.inProgress, ...tasksByStatus.done];
 
       expect(allTasks.length).toBe(1);
       expect(allTasks[0].description?.toLowerCase().includes('dashboard')).toBe(true);
@@ -297,11 +277,7 @@ describe('TaskService', () => {
     it('should be case-insensitive', () => {
       service.setSearchQuery('ANGULAR');
       const tasksByStatus = service.tasksByStatus();
-      const allTasks = [
-        ...tasksByStatus.todo,
-        ...tasksByStatus.inProgress,
-        ...tasksByStatus.done,
-      ];
+      const allTasks = [...tasksByStatus.todo, ...tasksByStatus.inProgress, ...tasksByStatus.done];
 
       expect(allTasks.length).toBeGreaterThan(0);
     });
@@ -311,9 +287,8 @@ describe('TaskService', () => {
       service.setSearchQuery('');
 
       const tasksByStatus = service.tasksByStatus();
-      const filteredCount = tasksByStatus.todo.length +
-                           tasksByStatus.inProgress.length +
-                           tasksByStatus.done.length;
+      const filteredCount =
+        tasksByStatus.todo.length + tasksByStatus.inProgress.length + tasksByStatus.done.length;
 
       expect(filteredCount).toBe(initialCount);
     });
@@ -321,7 +296,7 @@ describe('TaskService', () => {
 
   describe('Sorting', () => {
     beforeEach(() => {
-      service.getAllTasks().forEach(task => service.deleteTask(task.id));
+      service.getAllTasks().forEach((task) => service.deleteTask(task.id));
 
       service.addTask({
         title: 'High Priority',
@@ -385,7 +360,7 @@ describe('TaskService', () => {
 
   describe('Task Statistics', () => {
     beforeEach(() => {
-      service.getAllTasks().forEach(task => service.deleteTask(task.id));
+      service.getAllTasks().forEach((task) => service.deleteTask(task.id));
     });
 
     it('should calculate correct task statistics', () => {
@@ -463,7 +438,7 @@ describe('TaskService', () => {
 
   describe('TasksByStatus', () => {
     beforeEach(() => {
-      service.getAllTasks().forEach(task => service.deleteTask(task.id));
+      service.getAllTasks().forEach((task) => service.deleteTask(task.id));
     });
 
     it('should group tasks by status correctly', () => {

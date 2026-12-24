@@ -19,9 +19,7 @@ describe('Tasks', () => {
 
   const columns = () => Array.from(el.querySelectorAll('.column'));
   const titles = (column: number) =>
-    Array.from(columns()[column].querySelectorAll('h3')).map((t) =>
-      t.textContent?.trim(),
-    );
+    Array.from(columns()[column].querySelectorAll('h3')).map((t) => t.textContent?.trim());
   const clickButton = (label: string) =>
     el.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click();
 
@@ -54,9 +52,11 @@ describe('Tasks', () => {
     const from = { data: [task] };
 
     fixture.componentInstance.drop(
-      { previousContainer: from, container: { data: [] }, previousIndex: 0 } as unknown as CdkDragDrop<
-        Task[]
-      >,
+      {
+        previousContainer: from,
+        container: { data: [] },
+        previousIndex: 0,
+      } as unknown as CdkDragDrop<Task[]>,
       'done',
     );
     await fixture.whenStable();
@@ -69,7 +69,9 @@ describe('Tasks', () => {
     const list = { data: [task] };
 
     fixture.componentInstance.drop(
-      { previousContainer: list, container: list, previousIndex: 0 } as unknown as CdkDragDrop<Task[]>,
+      { previousContainer: list, container: list, previousIndex: 0 } as unknown as CdkDragDrop<
+        Task[]
+      >,
       'in-progress',
     );
 

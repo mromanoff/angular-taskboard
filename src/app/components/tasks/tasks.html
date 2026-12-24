@@ -5,7 +5,8 @@
       class="overdue-toggle"
       type="button"
       [attr.aria-pressed]="filterOverdue()"
-      (click)="toggleOverdue()">
+      (click)="toggleOverdue()"
+    >
       {{ filterOverdue() ? 'Showing overdue only' : stats().overdue + ' overdue' }}
     </button>
   }
@@ -25,7 +26,8 @@
       aria-label="Search tasks"
       placeholder="Search tasks"
       [value]="searchQuery()"
-      (input)="setSearch(search.value)" />
+      (input)="setSearch(search.value)"
+    />
     @if (searchQuery()) {
       <button matSuffix mat-icon-button aria-label="Clear search" (click)="setSearch('')">
         <mat-icon>close</mat-icon>
@@ -38,7 +40,8 @@
     mat-stroked-button
     aria-controls="filters"
     [attr.aria-expanded]="filtersOpen()"
-    (click)="filtersOpen.set(!filtersOpen())">
+    (click)="filtersOpen.set(!filtersOpen())"
+  >
     Filters and sort
   </button>
 
@@ -47,7 +50,8 @@
       <mat-select
         aria-label="Priority"
         [value]="filterPriority()"
-        (selectionChange)="setPriority($event.value)">
+        (selectionChange)="setPriority($event.value)"
+      >
         <mat-option value="all">Any priority</mat-option>
         <mat-option value="high">High priority</mat-option>
         <mat-option value="medium">Medium priority</mat-option>
@@ -59,7 +63,8 @@
       <mat-select
         aria-label="Status"
         [value]="filterStatus()"
-        (selectionChange)="setStatus($event.value)">
+        (selectionChange)="setStatus($event.value)"
+      >
         <mat-option value="all">Any status</mat-option>
         <mat-option value="todo">To do</mat-option>
         <mat-option value="in-progress">In progress</mat-option>
@@ -74,7 +79,8 @@
           aria-label="Tags"
           placeholder="Any tag"
           [value]="filterTags()"
-          (selectionChange)="setTags($event.value)">
+          (selectionChange)="setTags($event.value)"
+        >
           @for (tag of allTags(); track tag) {
             <mat-option [value]="tag">{{ tag }}</mat-option>
           }
@@ -86,7 +92,8 @@
       <mat-select
         aria-label="Sort by"
         [value]="sortOption()"
-        (selectionChange)="setSort($event.value)">
+        (selectionChange)="setSort($event.value)"
+      >
         <mat-option value="priority-desc">Highest priority first</mat-option>
         <mat-option value="priority-asc">Lowest priority first</mat-option>
         <mat-option value="due-date-asc">Due soonest first</mat-option>
@@ -113,14 +120,16 @@
         class="cards"
         cdkDropList
         [cdkDropListData]="column.tasks"
-        (cdkDropListDropped)="drop($event, column.status)">
+        (cdkDropListDropped)="drop($event, column.status)"
+      >
         @for (task of column.tasks; track task.id) {
           <app-task-card
             cdkDrag
             [task]="task"
             (move)="moveTask(task, $event)"
             (edit)="openEditTaskDialog(task)"
-            (remove)="deleteTask(task)" />
+            (remove)="deleteTask(task)"
+          />
         } @empty {
           <p class="empty">
             {{ activeFilterCount() > 0 ? 'No tasks match your filters.' : column.empty }}
