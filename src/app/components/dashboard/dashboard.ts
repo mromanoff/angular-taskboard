@@ -92,6 +92,7 @@ export class Dashboard {
           label: 'Open tasks',
           data: [count('high'), count('medium'), count('low')],
           backgroundColor: this.chartColors().created,
+          maxBarThickness: 72,
         },
       ],
     };
@@ -104,8 +105,8 @@ export class Dashboard {
   // with the colors in styles.scss.
   private readonly chartColors = computed(() =>
     this.themeService.theme() === 'dark'
-      ? { text: '#a3b3ba', grid: '#35444b', created: '#8fa8b4', completed: '#5cc198' }
-      : { text: '#4b5f69', grid: '#c9d3d7', created: '#5a7480', completed: '#23795a' },
+      ? { text: '#b5aea6', grid: '#3f3b36', created: '#8b847b', completed: '#7cc48c' }
+      : { text: '#57514c', grid: '#dbd5cc', created: '#8d867d', completed: '#2b6b3b' },
   );
 
   private chartOptions(showLegend: boolean): ChartConfiguration<'bar'>['options'] {
@@ -113,7 +114,7 @@ export class Dashboard {
     return {
       responsive: true,
       maintainAspectRatio: false,
-      font: { family: "'Hanken Grotesk', system-ui, sans-serif", size: 13 },
+      font: { family: "'Red Hat Text', system-ui, sans-serif", size: 13 },
       plugins: {
         legend: {
           display: showLegend,

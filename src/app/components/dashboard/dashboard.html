@@ -3,38 +3,39 @@
 @if (stats().total === 0) {
   <p class="empty">There are no tasks yet. <a routerLink="/tasks">Add your first task</a></p>
 } @else {
-  <section class="progress" aria-labelledby="progress-title">
-    <h2 id="progress-title">
-      {{ stats().done }} of {{ stats().total }} tasks done
-      <span>{{ completionRate() }}%</span>
-    </h2>
-    <div class="bar" aria-hidden="true">
-      @for (part of progress(); track part.status) {
-        @if (part.count > 0) {
-          <div [class]="part.status" [style.flex-grow]="part.count"></div>
+  <div class="sheet">
+    <section class="progress" aria-labelledby="progress-title">
+      <div class="head">
+        <h2 id="progress-title">{{ stats().done }} of {{ stats().total }} tasks done</h2>
+        <span class="rate figure">{{ completionRate() }}%</span>
+      </div>
+      <div class="bar" aria-hidden="true">
+        @for (part of progress(); track part.status) {
+          @if (part.count > 0) {
+            <div [class]="part.status" [style.flex-grow]="part.count"></div>
+          }
         }
-      }
-    </div>
-    <ul>
-      @for (part of progress(); track part.status) {
-        <li [class]="part.status">
-          <strong>{{ part.count }}</strong> {{ part.label }}
-        </li>
-      }
-    </ul>
-  </section>
+      </div>
+      <ul class="graph-paper">
+        @for (part of progress(); track part.status) {
+          <li [class]="part.status">
+            <strong class="figure">{{ part.count }}</strong> <span>{{ part.label }}</span>
+          </li>
+        }
+      </ul>
+    </section>
 
-  <div class="panels">
     <section class="due" aria-labelledby="due-title">
       <h2 id="due-title">Due next</h2>
       @if (dueNext().length > 0) {
         <ol>
           @for (task of dueNext(); track task.id) {
-            <li>
+            <li [class.overdue]="task.overdue">
+              <time class="figure">{{ task.dueDate | date: 'EEE, MMM d' }}</time>
               <span>{{ task.title }}</span>
-              <time [class.overdue]="task.overdue">
-                {{ task.overdue ? 'Overdue since ' : '' }}{{ task.dueDate | date: 'EEE, MMM d' }}
-              </time>
+              @if (task.overdue) {
+                <span class="flag">Overdue</span>
+              }
             </li>
           }
         </ol>
@@ -57,7 +58,7 @@
       </div>
     </section>
 
-    <section class="wide" aria-labelledby="activity-title">
+    <section aria-labelledby="activity-title">
       <h2 id="activity-title">Created and completed, last 7 days</h2>
       <div class="chart">
         <canvas

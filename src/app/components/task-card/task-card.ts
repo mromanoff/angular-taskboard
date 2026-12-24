@@ -10,7 +10,7 @@ import { isOverdue, Task, TaskStatus } from '../../models/task.model';
   imports: [DatePipe, TitleCasePipe, MatButtonModule, MatIconModule, MatTooltipModule],
   templateUrl: './task-card.html',
   styleUrl: './task-card.scss',
-  host: { '[class.done]': "task().status === 'done'" },
+  host: { '[class]': 'task().status' },
 })
 export class TaskCard {
   readonly task = input.required<Task>();

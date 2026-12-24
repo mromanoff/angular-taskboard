@@ -1,9 +1,17 @@
+// The head of the notebook card
+h2 {
+  background: var(--head);
+  color: var(--on-head);
+  font-size: 1.4375rem;
+  --mat-dialog-subhead-color: var(--on-head);
+}
+
 form {
   display: flex;
   flex-direction: column;
   gap: 8px;
   // Room for the floating label of the first field
-  padding-top: 8px;
+  padding-top: 20px;
 }
 
 .row {
@@ -15,7 +23,7 @@ form {
 section {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--edge);
 }
 
 h3 {
@@ -23,13 +31,14 @@ h3 {
   justify-content: space-between;
   margin: 0 0 8px;
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.125rem;
 
   span {
     color: var(--ink-muted);
+    font-family: var(--font-body);
     font-size: 0.875rem;
     font-weight: 400;
+    letter-spacing: 0;
   }
 }
 

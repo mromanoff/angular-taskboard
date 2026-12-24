@@ -10,7 +10,7 @@
       {{ filterOverdue() ? 'Showing overdue only' : stats().overdue + ' overdue' }}
     </button>
   }
-  <button class="add" mat-flat-button (click)="openAddTaskDialog()">
+  <button class="add" mat-stroked-button type="button" (click)="openAddTaskDialog()">
     <mat-icon>add</mat-icon>
     Add task
   </button>
@@ -29,7 +29,13 @@
       (input)="setSearch(search.value)"
     />
     @if (searchQuery()) {
-      <button matSuffix mat-icon-button aria-label="Clear search" (click)="setSearch('')">
+      <button
+        matSuffix
+        mat-icon-button
+        type="button"
+        aria-label="Clear search"
+        (click)="setSearch('')"
+      >
         <mat-icon>close</mat-icon>
       </button>
     }
@@ -38,6 +44,7 @@
   <button
     class="filters-toggle"
     mat-stroked-button
+    type="button"
     aria-controls="filters"
     [attr.aria-expanded]="filtersOpen()"
     (click)="filtersOpen.set(!filtersOpen())"
@@ -105,7 +112,7 @@
   </div>
 
   @if (activeFilterCount() > 0) {
-    <button class="clear" mat-button (click)="clearFilters()">Clear filters</button>
+    <button class="clear" mat-button type="button" (click)="clearFilters()">Clear filters</button>
   }
 </div>
 
@@ -114,10 +121,11 @@
     <section class="column" [class]="column.status" [attr.aria-label]="column.title">
       <h2>
         {{ column.title }}
-        <span class="count">{{ column.tasks.length }}</span>
+        <span class="count figure">{{ column.tasks.length }}</span>
       </h2>
       <div
         class="cards"
+        [class.graph-paper]="column.status === 'in-progress'"
         cdkDropList
         [cdkDropListData]="column.tasks"
         (cdkDropListDropped)="drop($event, column.status)"

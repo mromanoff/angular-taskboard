@@ -1,35 +1,84 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Furrow (deal 2/3, seed personal-kanban-task-board-f1ef·d2d55402·2026-12-24·r0) · redesign: full
+ * nav: kept, ruled in ink · signature: the notebook card for the task in hand · states: empty, filtered, full
+ * axes: light/grotesk-sans/warm · posture: committed · modes: light+dark · contrast: pass · v2.0.0 */
 @use '@angular/material' as mat;
 
-// One set of Material design tokens. Colors come out as light-dark(), so the
-// `color-scheme` set below decides which theme every component uses.
 html {
   color-scheme: light;
 
   @include mat.theme(
     (
       color: (
-        primary: mat.$cyan-palette,
-        tertiary: mat.$orange-palette,
+        primary: mat.$orange-palette,
+        tertiary: mat.$green-palette,
       ),
-      typography: 'Hanken Grotesk',
+      typography: (
+        plain-family: 'Red Hat Text',
+        brand-family: 'Red Hat Display',
+        bold-weight: 500,
+      ),
       density: 0,
     )
   );
 
-  // Material's cyan is neon in dark mode, so soften it
-  --mat-sys-primary: light-dark(#00696f, #7cc9ce);
+  // Paper, ink and rules. Each color is written once for light and once for dark.
+  --paper: light-dark(oklch(96% 0.011 85), oklch(17% 0.008 70));
+  --surface: light-dark(oklch(99.5% 0.005 85), oklch(22% 0.009 70));
+  --line: light-dark(oklch(88% 0.013 85), oklch(34% 0.012 75));
+  --grid: light-dark(oklch(91.5% 0.014 85), oklch(26.5% 0.01 75));
+  --ink: light-dark(oklch(18% 0.006 60), oklch(94% 0.01 85));
+  --ink-muted: light-dark(oklch(44% 0.012 60), oklch(75% 0.014 80));
+  --edge: light-dark(oklch(18% 0.006 60), oklch(62% 0.014 75));
 
-  // The board's own colors. Each status keeps its color on the board and the dashboard.
-  --wall: light-dark(#e6ecee, #11191d);
-  --lane: light-dark(#dae2e5, #182227);
-  --surface: light-dark(#ffffff, #212d33);
-  --line: light-dark(#c9d3d7, #35444b);
-  --ink: light-dark(#14252d, #e4ecee);
-  --ink-muted: light-dark(#4b5f69, #a3b3ba);
-  --todo: light-dark(#5a7480, #8fa8b4);
-  --in-progress: light-dark(#c06a00, #f0a43a);
-  --done: light-dark(#23795a, #5cc198);
-  --overdue: light-dark(#b8233a, #ff8c98);
+  // The dark band across a notebook card
+  --head: light-dark(oklch(18% 0.006 60), oklch(33% 0.014 65));
+  --on-head: oklch(97% 0.008 85);
+  --on-head-muted: oklch(83% 0.012 85);
+
+  // Tangerine is only ever a fill, with ink on it
+  --accent: light-dark(oklch(70% 0.19 40), oklch(73% 0.165 42));
+  --on-accent: oklch(18% 0.006 60);
+
+  // The status colors, the same on the board and the dashboard
+  --todo: light-dark(oklch(80% 0.018 80), oklch(48% 0.016 75));
+  --in-progress: var(--accent);
+  --done: light-dark(oklch(48% 0.11 150), oklch(75% 0.11 150));
+  --overdue: light-dark(oklch(49% 0.18 27), oklch(80% 0.11 27));
+  --overdue-soft: light-dark(oklch(92% 0.045 40), oklch(31% 0.06 30));
+
+  --font-display: 'Red Hat Display', 'Red Hat Text', system-ui, sans-serif;
+  --font-body: 'Red Hat Text', system-ui, sans-serif;
+  --font-figures: 'Red Hat Mono', ui-monospace, monospace;
+  --lift: 0 2px 4px -1px oklch(18% 0.006 60 / 0.12), 0 24px 40px -24px oklch(18% 0.006 60 / 0.5);
+
+  // Hand the same colors to Material, so its menus, fields and dialogs match
+  --mat-sys-primary: var(--ink);
+  --mat-sys-on-primary: var(--paper);
+  --mat-sys-on-surface: var(--ink);
+  --mat-sys-on-surface-variant: var(--ink-muted);
+  --mat-sys-surface: var(--surface);
+  --mat-sys-surface-container: var(--surface);
+  --mat-sys-surface-container-high: var(--surface);
+  --mat-sys-outline: var(--ink-muted);
+  --mat-sys-outline-variant: var(--line);
+  --mat-sys-secondary-container: var(--grid);
+  --mat-sys-on-secondary-container: var(--ink);
+  --mat-sys-error: var(--overdue);
+  --mat-sys-corner-full: 6px;
+  --mat-sys-corner-extra-small: 6px;
+  --mat-sys-corner-extra-large: 14px;
+
+  // The one filled button style: a tangerine key
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--accent),
+      filled-label-text-color: var(--on-accent),
+      filled-state-layer-color: var(--on-accent),
+      filled-ripple-color: transparent,
+      outlined-outline-color: var(--edge),
+      outlined-label-text-color: var(--ink),
+    )
+  );
 }
 
 // Overlays such as the task form are attached to body, so the theme class sits there
@@ -40,12 +89,56 @@ body.dark-theme {
 html,
 body {
   min-height: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
-  background: var(--wall);
+  background: var(--paper);
   color: var(--ink);
-  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.125rem;
+  letter-spacing: -0.035em;
+}
+
+:focus-visible,
+.mdc-button:focus-visible,
+.mat-mdc-icon-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+// Buttons sink like a key
+.mdc-button:active:not(:disabled),
+.mat-mdc-icon-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+// Dates, counts and percentages
+.figure {
+  font-family: var(--font-figures);
   font-variant-numeric: tabular-nums;
+}
+
+// Graph paper, used where work is happening
+.graph-paper {
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 8px 8px,
+    var(--surface);
 }
