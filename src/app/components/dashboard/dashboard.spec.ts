@@ -5,7 +5,12 @@ import { TaskService } from '../../services/task.service';
 import { ThemeService } from '../../services/theme.service';
 import { Task, TaskStatus, TaskPriority } from '../../models/task.model';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+
+interface DashboardPrivates {
+  isSameDay(a: Date, b: Date): boolean;
+  formatDate(date: Date): string;
+  getLast7Days(): Date[];
+}
 
 describe('Dashboard', () => {
   let component: Dashboard;
@@ -61,7 +66,7 @@ describe('Dashboard', () => {
         rect: vi.fn(),
         clip: vi.fn(),
       };
-    }) as any;
+    }) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
     // Create mock task service with signals
     mockTaskService = {
@@ -79,7 +84,6 @@ describe('Dashboard', () => {
       imports: [Dashboard],
       providers: [
         { provide: TaskService, useValue: mockTaskService },
-        provideCharts(withDefaultRegisterables()),
       ],
     }).compileComponents();
 
@@ -271,11 +275,11 @@ describe('Dashboard', () => {
     });
 
     it('should have y-axis starting at zero', () => {
-      expect((component.barChartOptions()?.scales?.['y'] as any)?.beginAtZero).toBe(true);
+      expect((component.barChartOptions()?.scales?.['y'] as { beginAtZero?: boolean; ticks?: { stepSize?: number } })?.beginAtZero).toBe(true);
     });
 
     it('should have integer step size on y-axis', () => {
-      expect((component.barChartOptions()?.scales?.['y'] as any)?.ticks?.stepSize).toBe(1);
+      expect((component.barChartOptions()?.scales?.['y'] as { beginAtZero?: boolean; ticks?: { stepSize?: number } })?.ticks?.stepSize).toBe(1);
     });
 
     it('should hide legend for bar chart', () => {
@@ -379,7 +383,7 @@ describe('Dashboard', () => {
     });
 
     it('should have y-axis starting at zero', () => {
-      expect((component.lineChartOptions()?.scales?.['y'] as any)?.beginAtZero).toBe(true);
+      expect((component.lineChartOptions()?.scales?.['y'] as { beginAtZero?: boolean; ticks?: { stepSize?: number } })?.beginAtZero).toBe(true);
     });
   });
 
@@ -390,7 +394,7 @@ describe('Dashboard', () => {
       const date3 = new Date('2025-11-25T10:00:00');
 
       // Using private method - access through any for testing
-      const isSameDay = (component as any).isSameDay.bind(component);
+      const isSameDay = (component as unknown as DashboardPrivates).isSameDay.bind(component);
 
       expect(isSameDay(date1, date2)).toBe(true);
       expect(isSameDay(date1, date3)).toBe(false);
@@ -400,14 +404,14 @@ describe('Dashboard', () => {
       const date = new Date('2025-11-24');
 
       // Using private method - access through any for testing
-      const formatDate = (component as any).formatDate.bind(component);
+      const formatDate = (component as unknown as DashboardPrivates).formatDate.bind(component);
 
       const formatted = formatDate(date);
       expect(formatted).toMatch(/\d{1,2}\/\d{1,2}/); // Format: M/D
     });
 
     it('should generate last 7 days array', () => {
-      const getLast7Days = (component as any).getLast7Days.bind(component);
+      const getLast7Days = (component as unknown as DashboardPrivates).getLast7Days.bind(component);
 
       const days = getLast7Days();
 
@@ -425,12 +429,6 @@ describe('Dashboard', () => {
   });
 
   describe('Component Lifecycle', () => {
-    it('should call ngOnInit', () => {
-      const spy = vi.spyOn(component, 'ngOnInit');
-      component.ngOnInit();
-      expect(spy).toHaveBeenCalled();
-    });
-
     it('should have all chart configurations initialized', () => {
       expect(component.pieChartOptions()).toBeDefined();
       expect(component.barChartOptions()).toBeDefined();

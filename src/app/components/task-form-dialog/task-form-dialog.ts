@@ -1,5 +1,5 @@
-import { Component, inject, Inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { TitleCasePipe } from '@angular/common';
 import {
   FormBuilder,
   FormGroup,
@@ -41,7 +41,7 @@ export interface TaskFormResult {
 @Component({
   selector: 'app-task-form-dialog',
   imports: [
-    CommonModule,
+    TitleCasePipe,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -56,12 +56,12 @@ export interface TaskFormResult {
     MatExpansionModule,
   ],
   templateUrl: './task-form-dialog.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './task-form-dialog.scss',
 })
 export class TaskFormDialog {
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<TaskFormDialog>);
+  readonly data = inject<TaskFormDialogData>(MAT_DIALOG_DATA);
 
   taskForm: FormGroup;
   isEditMode: boolean;
@@ -81,7 +81,8 @@ export class TaskFormDialog {
   comments = signal<Comment[]>([]);
   newCommentControl = new FormControl('');
 
-  constructor(@Inject(MAT_DIALOG_DATA) public data: TaskFormDialogData) {
+  constructor() {
+    const data = this.data;
     this.isEditMode = data.mode === 'edit';
 
     this.taskForm = this.fb.group({

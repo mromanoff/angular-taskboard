@@ -1,28 +1,52 @@
-import {
-  Component,
-  computed,
-  inject,
-  OnInit,
-  ViewChild,
-  ChangeDetectionStrategy,
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { BaseChartDirective } from 'ng2-charts';
-import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
+import { BaseChartDirective, provideCharts } from 'ng2-charts';
+import {
+  ArcElement,
+  BarController,
+  BarElement,
+  CategoryScale,
+  ChartConfiguration,
+  ChartData,
+  Filler,
+  Legend,
+  LinearScale,
+  LineController,
+  LineElement,
+  PieController,
+  PointElement,
+  Tooltip,
+} from 'chart.js';
 import { TaskService } from '../../services/task.service';
 import { ThemeService } from '../../services/theme.service';
-import { Task } from '../../models/task.model';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, MatCardModule, MatIconModule, BaseChartDirective],
+  imports: [MatCardModule, MatIconModule, BaseChartDirective],
+  // Provided here rather than in app.config so Chart.js stays in this lazy chunk
+  providers: [
+    provideCharts({
+      registerables: [
+        ArcElement,
+        BarController,
+        BarElement,
+        CategoryScale,
+        Filler,
+        Legend,
+        LinearScale,
+        LineController,
+        LineElement,
+        PieController,
+        PointElement,
+        Tooltip,
+      ],
+    }),
+  ],
   templateUrl: './dashboard.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.scss',
 })
-export class Dashboard implements OnInit {
+export class Dashboard {
   private taskService = inject(TaskService);
   private themeService = inject(ThemeService);
 
@@ -200,10 +224,6 @@ export class Dashboard implements OnInit {
       },
     },
   }));
-
-  ngOnInit() {
-    // Chart.js will initialize when the component loads
-  }
 
   private getLast7Days(): Date[] {
     const dates: Date[] = [];

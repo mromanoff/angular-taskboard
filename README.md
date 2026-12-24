@@ -1,6 +1,8 @@
 # Angular Taskboard
 
-A modern task management application built with Angular 21 and Material Design. Track your tasks with an intuitive drag-and-drop interface, organize by priority and status, and visualize your productivity with comprehensive analytics.
+[![CI](https://github.com/mromanoff/angular-taskboard/actions/workflows/ci.yml/badge.svg)](https://github.com/mromanoff/angular-taskboard/actions/workflows/ci.yml)
+
+A modern task management application built with Angular 22 and Material Design. Track your tasks with an intuitive drag-and-drop interface, organize by priority and status, and visualize your productivity with comprehensive analytics.
 
 ![Task board](docs/screenshot-board.png)
 
@@ -51,9 +53,19 @@ npm test
 
 The project uses Vitest for fast, modern testing with comprehensive coverage reporting.
 
+## Linting
+
+ESLint checks the TypeScript and the templates, including accessibility rules:
+
+```bash
+npm run lint
+```
+
+GitHub Actions runs lint, tests and a production build on every pull request.
+
 ## Technology Stack
 
-- **Angular 21**: Latest Angular framework with standalone components
+- **Angular 22**: Latest Angular framework with standalone components
 - **Angular Material**: Material Design components and theming
 - **Chart.js & ng2-charts**: Data visualization for analytics
 - **Angular CDK**: Drag-and-drop functionality
