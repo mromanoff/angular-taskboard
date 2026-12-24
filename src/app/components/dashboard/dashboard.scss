@@ -280,7 +280,8 @@
   }
 
   .charts-grid {
-    grid-template-columns: 1fr !important;
+    // minmax(0, …) lets the cards shrink below the canvas's own width
+    grid-template-columns: minmax(0, 1fr) !important;
 
     .chart-card.full-width {
       grid-column: 1;

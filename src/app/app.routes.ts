@@ -13,11 +13,13 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
+        title: 'Dashboard | Taskboard',
         loadComponent: () =>
           import('./components/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'tasks',
+        title: 'Tasks | Taskboard',
         loadComponent: () => import('./components/tasks/tasks').then((m) => m.Tasks),
       },
     ],

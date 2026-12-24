@@ -1,0 +1,128 @@
+import { Task } from '../models/task.model';
+
+/**
+ * Sample board shown on a first visit. Every date is relative to `now`, so the demo
+ * always looks current: one overdue task, two finished this week, the rest upcoming.
+ */
+export function createSampleTasks(now = new Date()): Task[] {
+  const day = (offset: number): Date =>
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+
+  return [
+    {
+      id: 'task-1',
+      title: 'Set up Angular Material',
+      description: 'Install and configure Angular Material with custom theme',
+      priority: 'high',
+      status: 'done',
+      dueDate: day(-3),
+      createdAt: day(-6),
+      completedAt: day(-4),
+      tags: ['angular', 'setup', 'ui'],
+      subtasks: [],
+      comments: [],
+    },
+    {
+      id: 'task-2',
+      title: 'Create project structure',
+      description: 'Set up folder structure with components, services, and models',
+      priority: 'high',
+      status: 'done',
+      dueDate: day(-1),
+      createdAt: day(-5),
+      completedAt: day(-2),
+      tags: ['angular', 'setup'],
+      subtasks: [],
+      comments: [],
+    },
+    {
+      id: 'task-3',
+      title: 'Implement task service',
+      description: 'Build TaskService with CRUD operations and signal-based state management',
+      priority: 'high',
+      status: 'in-progress',
+      dueDate: day(1),
+      createdAt: day(-4),
+      completedAt: null,
+      tags: ['angular', 'service', 'signals'],
+      subtasks: [
+        { id: 'subtask-1', title: 'Create service skeleton', completed: true, createdAt: day(-4) },
+        { id: 'subtask-2', title: 'Add CRUD operations', completed: true, createdAt: day(-4) },
+        { id: 'subtask-3', title: 'Implement filtering', completed: false, createdAt: day(-4) },
+      ],
+      comments: [
+        {
+          id: 'comment-1',
+          text: 'Using Angular signals for reactive state',
+          author: 'User',
+          createdAt: day(-3),
+        },
+      ],
+    },
+    {
+      id: 'task-4',
+      title: 'Create task list component',
+      description: 'Display tasks using Material cards with status badges and action buttons',
+      priority: 'medium',
+      status: 'todo',
+      dueDate: day(-1),
+      createdAt: day(-4),
+      completedAt: null,
+      tags: ['angular', 'component', 'ui'],
+      subtasks: [],
+      comments: [],
+    },
+    {
+      id: 'task-5',
+      title: 'Add task form with dialog',
+      description: 'Create reactive form for adding and editing tasks with validation',
+      priority: 'medium',
+      status: 'todo',
+      dueDate: day(3),
+      createdAt: day(-3),
+      completedAt: null,
+      tags: ['angular', 'forms', 'ui'],
+      subtasks: [],
+      comments: [],
+    },
+    {
+      id: 'task-6',
+      title: 'Implement drag and drop',
+      description: 'Enable task reordering and status changes via drag and drop',
+      priority: 'medium',
+      status: 'todo',
+      dueDate: day(5),
+      createdAt: day(-2),
+      completedAt: null,
+      tags: ['angular', 'cdk', 'ux'],
+      subtasks: [],
+      comments: [],
+    },
+    {
+      id: 'task-7',
+      title: 'Add filtering and sorting',
+      description: 'Implement filters for status/priority and sorting options',
+      priority: 'low',
+      status: 'todo',
+      dueDate: day(7),
+      createdAt: day(-1),
+      completedAt: null,
+      tags: ['angular', 'feature'],
+      subtasks: [],
+      comments: [],
+    },
+    {
+      id: 'task-8',
+      title: 'Create theme toggle',
+      description: 'Add dark/light theme toggle with localStorage persistence',
+      priority: 'low',
+      status: 'todo',
+      dueDate: day(10),
+      createdAt: day(0),
+      completedAt: null,
+      tags: ['angular', 'theme', 'ux'],
+      subtasks: [],
+      comments: [],
+    },
+  ];
+}

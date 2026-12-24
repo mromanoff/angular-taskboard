@@ -1,9 +1,11 @@
 import { Injectable, signal, computed, effect } from '@angular/core';
+import { createSampleTasks } from '../data/sample-tasks';
 import { Task, TaskStatus, TaskPriority, Subtask, Comment } from '../models/task.model';
 
 export type SortOption = 'priority-desc' | 'priority-asc' | 'due-date-asc' | 'due-date-desc' | 'created-desc' | 'created-asc';
 
-const STORAGE_KEY = 'angular-taskboard-tasks';
+// v2: tasks carry `completedAt`, and boards saved with the old fixed 2025 sample dates are left behind
+const STORAGE_KEY = 'angular-taskboard-tasks-v2';
 
 @Injectable({
   providedIn: 'root'
@@ -149,7 +151,7 @@ export class TaskService {
     return this.tasksSignal().find(task => task.id === id);
   }
 
-  addTask(taskData: Omit<Task, 'id' | 'createdAt'>): Task {
+  addTask(taskData: Omit<Task, 'id' | 'createdAt' | 'completedAt'>): Task {
     const newTask: Task = {
       title: taskData.title,
       description: taskData.description,
@@ -160,20 +162,24 @@ export class TaskService {
       subtasks: taskData.subtasks || [],
       comments: taskData.comments || [],
       id: this.generateId(),
-      createdAt: new Date()
+      createdAt: new Date(),
+      completedAt: taskData.status === 'done' ? new Date() : null
     };
 
     this.tasksSignal.update(tasks => [...tasks, newTask]);
     return newTask;
   }
 
-  updateTask(id: string, updates: Partial<Omit<Task, 'id' | 'createdAt'>>): Task | undefined {
+  updateTask(id: string, updates: Partial<Omit<Task, 'id' | 'createdAt' | 'completedAt'>>): Task | undefined {
     let updatedTask: Task | undefined;
 
     this.tasksSignal.update(tasks =>
       tasks.map(task => {
         if (task.id === id) {
           updatedTask = { ...task, ...updates };
+          if (updatedTask.status !== task.status) {
+            updatedTask.completedAt = updatedTask.status === 'done' ? new Date() : null;
+          }
           return updatedTask;
         }
         return task;
@@ -338,109 +344,6 @@ export class TaskService {
     }
 
     // Return sample tasks if nothing in localStorage
-    return [
-      {
-        id: 'task-1',
-        title: 'Set up Angular Material',
-        description: 'Install and configure Angular Material with custom theme',
-        priority: 'high' as TaskPriority,
-        status: 'done' as TaskStatus,
-        dueDate: new Date('2025-11-20'),
-        createdAt: new Date('2025-11-18'),
-        tags: ['angular', 'setup', 'ui'],
-        subtasks: [],
-        comments: []
-      },
-      {
-        id: 'task-2',
-        title: 'Create project structure',
-        description: 'Set up folder structure with components, services, and models',
-        priority: 'high' as TaskPriority,
-        status: 'done' as TaskStatus,
-        dueDate: new Date('2025-11-21'),
-        createdAt: new Date('2025-11-19'),
-        tags: ['angular', 'setup'],
-        subtasks: [],
-        comments: []
-      },
-      {
-        id: 'task-3',
-        title: 'Implement task service',
-        description: 'Build TaskService with CRUD operations and signal-based state management',
-        priority: 'high' as TaskPriority,
-        status: 'in-progress' as TaskStatus,
-        dueDate: new Date('2025-11-23'),
-        createdAt: new Date('2025-11-22'),
-        tags: ['angular', 'service', 'signals'],
-        subtasks: [
-          { id: 'subtask-1', title: 'Create service skeleton', completed: true, createdAt: new Date('2025-11-22') },
-          { id: 'subtask-2', title: 'Add CRUD operations', completed: true, createdAt: new Date('2025-11-22') },
-          { id: 'subtask-3', title: 'Implement filtering', completed: false, createdAt: new Date('2025-11-22') }
-        ],
-        comments: [
-          { id: 'comment-1', text: 'Using Angular signals for reactive state', author: 'User', createdAt: new Date('2025-11-22') }
-        ]
-      },
-      {
-        id: 'task-4',
-        title: 'Create task list component',
-        description: 'Display tasks using Material cards with status badges and action buttons',
-        priority: 'medium' as TaskPriority,
-        status: 'todo' as TaskStatus,
-        dueDate: new Date('2025-11-24'),
-        createdAt: new Date('2025-11-22'),
-        tags: ['angular', 'component', 'ui'],
-        subtasks: [],
-        comments: []
-      },
-      {
-        id: 'task-5',
-        title: 'Add task form with dialog',
-        description: 'Create reactive form for adding and editing tasks with validation',
-        priority: 'medium' as TaskPriority,
-        status: 'todo' as TaskStatus,
-        dueDate: new Date('2025-11-25'),
-        createdAt: new Date('2025-11-22'),
-        tags: ['angular', 'forms', 'ui'],
-        subtasks: [],
-        comments: []
-      },
-      {
-        id: 'task-6',
-        title: 'Implement drag and drop',
-        description: 'Enable task reordering and status changes via drag and drop',
-        priority: 'medium' as TaskPriority,
-        status: 'todo' as TaskStatus,
-        dueDate: new Date('2025-11-27'),
-        createdAt: new Date('2025-11-22'),
-        tags: ['angular', 'cdk', 'ux'],
-        subtasks: [],
-        comments: []
-      },
-      {
-        id: 'task-7',
-        title: 'Add filtering and sorting',
-        description: 'Implement filters for status/priority and sorting options',
-        priority: 'low' as TaskPriority,
-        status: 'todo' as TaskStatus,
-        dueDate: new Date('2025-11-28'),
-        createdAt: new Date('2025-11-22'),
-        tags: ['angular', 'feature'],
-        subtasks: [],
-        comments: []
-      },
-      {
-        id: 'task-8',
-        title: 'Create theme toggle',
-        description: 'Add dark/light theme toggle with localStorage persistence',
-        priority: 'low' as TaskPriority,
-        status: 'todo' as TaskStatus,
-        dueDate: new Date('2025-11-29'),
-        createdAt: new Date('2025-11-22'),
-        tags: ['angular', 'theme', 'ux'],
-        subtasks: [],
-        comments: []
-      }
-    ];
+    return createSampleTasks();
   }
 }

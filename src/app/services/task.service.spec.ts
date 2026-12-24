@@ -105,6 +105,24 @@ describe('TaskService', () => {
       expect(updatedTask?.status).toBe('done');
     });
 
+    it('should record when a task is completed and clear it on reopen', () => {
+      const task = service.addTask({
+        title: 'Test',
+        description: 'Test',
+        priority: 'medium' as TaskPriority,
+        status: 'todo' as TaskStatus,
+        dueDate: null,
+      });
+      expect(task.completedAt).toBeNull();
+
+      const completedAt = service.updateTaskStatus(task.id, 'done')?.completedAt;
+      expect(completedAt).toBeInstanceOf(Date);
+
+      // Editing a finished task keeps its completion date
+      expect(service.updateTask(task.id, { title: 'Renamed' })?.completedAt).toBe(completedAt);
+      expect(service.updateTaskStatus(task.id, 'todo')?.completedAt).toBeNull();
+    });
+
     it('should delete a task', () => {
       const task = service.addTask({
         title: 'To Be Deleted',

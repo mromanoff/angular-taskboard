@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { Dashboard } from './dashboard';
 import { TaskService } from '../../services/task.service';
+import { ThemeService } from '../../services/theme.service';
 import { Task, TaskStatus, TaskPriority } from '../../models/task.model';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
@@ -212,13 +213,13 @@ describe('Dashboard', () => {
     });
 
     it('should have responsive configuration', () => {
-      expect(component.pieChartOptions?.responsive).toBe(true);
-      expect(component.pieChartOptions?.maintainAspectRatio).toBe(true);
+      expect(component.pieChartOptions()?.responsive).toBe(true);
+      expect(component.pieChartOptions()?.maintainAspectRatio).toBe(true);
     });
 
     it('should display legend at bottom', () => {
-      expect(component.pieChartOptions?.plugins?.legend?.display).toBe(true);
-      expect(component.pieChartOptions?.plugins?.legend?.position).toBe('bottom');
+      expect(component.pieChartOptions()?.plugins?.legend?.display).toBe(true);
+      expect(component.pieChartOptions()?.plugins?.legend?.position).toBe('bottom');
     });
   });
 
@@ -270,15 +271,15 @@ describe('Dashboard', () => {
     });
 
     it('should have y-axis starting at zero', () => {
-      expect((component.barChartOptions?.scales?.['y'] as any)?.beginAtZero).toBe(true);
+      expect((component.barChartOptions()?.scales?.['y'] as any)?.beginAtZero).toBe(true);
     });
 
     it('should have integer step size on y-axis', () => {
-      expect((component.barChartOptions?.scales?.['y'] as any)?.ticks?.stepSize).toBe(1);
+      expect((component.barChartOptions()?.scales?.['y'] as any)?.ticks?.stepSize).toBe(1);
     });
 
     it('should hide legend for bar chart', () => {
-      expect(component.barChartOptions?.plugins?.legend?.display).toBe(false);
+      expect(component.barChartOptions()?.plugins?.legend?.display).toBe(false);
     });
   });
 
@@ -323,9 +324,15 @@ describe('Dashboard', () => {
       expect(chartData.datasets[0].data[5]).toBe(1);
     });
 
-    it('should count completed tasks', () => {
+    it('should count completed tasks on the day they were completed', () => {
+      const today = new Date();
+      const daysAgo = (n: number) =>
+        new Date(today.getFullYear(), today.getMonth(), today.getDate() - n);
+
       const tasks: Task[] = [
-        createMockTask({ status: 'done' }),
+        createMockTask({ status: 'done', completedAt: today }),
+        createMockTask({ status: 'done', completedAt: daysAgo(2) }),
+        createMockTask({ status: 'done', completedAt: daysAgo(30) }),
         createMockTask({ status: 'done' }),
         createMockTask({ status: 'todo' }),
         createMockTask({ status: 'in-progress' }),
@@ -336,8 +343,19 @@ describe('Dashboard', () => {
 
       const chartData = component.lineChartData();
 
-      // All completed tasks are counted in the last day (today) as per the implementation
-      expect(chartData.datasets[1].data[6]).toBe(2);
+      // Older completions and tasks without a completion date are left out
+      expect(chartData.datasets[1].data).toEqual([0, 0, 0, 0, 1, 0, 1]);
+    });
+
+    it('should recolor the axes when the theme changes', () => {
+      const theme = TestBed.inject(ThemeService);
+      const axisColor = () => component.lineChartOptions()?.scales?.['x']?.ticks?.color;
+
+      theme.setTheme('light');
+      const light = axisColor();
+      theme.setTheme('dark');
+
+      expect(axisColor()).not.toBe(light);
     });
 
     it('should have correct styling for line chart', () => {
@@ -356,12 +374,12 @@ describe('Dashboard', () => {
     });
 
     it('should display legend at bottom', () => {
-      expect(component.lineChartOptions?.plugins?.legend?.display).toBe(true);
-      expect(component.lineChartOptions?.plugins?.legend?.position).toBe('bottom');
+      expect(component.lineChartOptions()?.plugins?.legend?.display).toBe(true);
+      expect(component.lineChartOptions()?.plugins?.legend?.position).toBe('bottom');
     });
 
     it('should have y-axis starting at zero', () => {
-      expect((component.lineChartOptions?.scales?.['y'] as any)?.beginAtZero).toBe(true);
+      expect((component.lineChartOptions()?.scales?.['y'] as any)?.beginAtZero).toBe(true);
     });
   });
 
@@ -414,9 +432,9 @@ describe('Dashboard', () => {
     });
 
     it('should have all chart configurations initialized', () => {
-      expect(component.pieChartOptions).toBeDefined();
-      expect(component.barChartOptions).toBeDefined();
-      expect(component.lineChartOptions).toBeDefined();
+      expect(component.pieChartOptions()).toBeDefined();
+      expect(component.barChartOptions()).toBeDefined();
+      expect(component.lineChartOptions()).toBeDefined();
     });
   });
 
