@@ -1,29 +1,37 @@
-@use '@angular/material' as mat;
+// The board's look follows KanbanBoard by PrequelUI Animate (MIT),
+// https://21st.dev/@infiniterraetincelle/components/kanban-board, rebuilt for Angular.
 
 :host {
-  display: block;
-  padding: 14px 16px 6px;
-  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 12px;
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   cursor: grab;
+}
 
-  @include mat.theme(
-    (
-      density: -3,
-    )
-  );
+:host(:hover) {
+  box-shadow: 0 4px 10px -2px rgb(0 0 0 / 0.12);
 }
 
 :host(:active) {
   cursor: grabbing;
 }
 
-h3 {
+h3,
+p {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.35;
+}
+
+h3 {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 :host(.done) h3 {
@@ -32,25 +40,132 @@ h3 {
 }
 
 .description {
-  margin: 4px 0 0;
+  display: -webkit-box;
+  overflow: hidden;
   color: var(--ink-muted);
-  font-size: 0.875rem;
-  line-height: 1.45;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.priority,
+.tags li {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.priority {
+  --tone: var(--low);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: color-mix(in srgb, var(--tone) 10%, var(--card));
+  color: var(--tone);
+
+  &.medium {
+    --tone: var(--medium);
+  }
+
+  &.high {
+    --tone: var(--high);
+  }
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+  }
 }
 
 .tags {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   gap: 4px;
-  margin: 10px 0 0;
+  min-width: 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 
   li {
-    padding: 1px 7px;
-    background: var(--wall);
-    border-radius: 3px;
-    font-size: 0.75rem;
+    background: var(--muted);
+    color: var(--ink-muted);
+  }
+}
+
+button {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--muted);
+    color: var(--ink);
+  }
+}
+
+mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  margin: -2px -4px 0 auto;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+  }
+}
+
+.grip {
+  color: var(--ink-muted);
+  opacity: 0.7;
+}
+
+// With a mouse, the edit and delete buttons wait until the card is hovered or focused
+@media (hover: hover) {
+  .tools button {
+    opacity: 0;
+  }
+
+  :host(:hover) .tools button,
+  :host(:focus-within) .tools button {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .tools button {
+    width: 40px;
+    height: 40px;
+    margin-block: -8px;
+  }
+
+  .steps button {
+    min-height: 40px;
   }
 }
 
@@ -58,69 +173,43 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
   color: var(--ink-muted);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 
   progress {
     flex: 1;
+    min-width: 0;
     height: 4px;
     appearance: none;
     border: 0;
     border-radius: 2px;
     overflow: hidden;
-    background: var(--line);
+    background: var(--muted);
 
     &::-webkit-progress-bar {
-      background: var(--line);
+      background: var(--muted);
     }
 
     &::-webkit-progress-value {
-      background: var(--done);
+      background: var(--ink);
     }
 
     &::-moz-progress-bar {
-      background: var(--done);
+      background: var(--ink);
     }
   }
 }
 
-.meta {
+.bottom {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
-  margin-top: 10px;
+  gap: 4px 12px;
   color: var(--ink-muted);
   font-size: 0.8125rem;
 }
 
-// Shape as well as color, so priority doesn't rely on color alone
-.priority::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  box-sizing: border-box;
-}
-
-.priority.medium::before {
-  background: linear-gradient(currentColor 50%, transparent 50%);
-}
-
-.priority.high {
-  color: var(--ink);
-  font-weight: 600;
-
-  &::before {
-    background: currentColor;
-  }
-}
-
-.due.overdue {
+.overdue {
   color: var(--overdue);
   font-weight: 600;
 }
@@ -129,30 +218,19 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-
-  mat-icon {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-  }
 }
 
-.actions {
+.steps {
   display: flex;
-  align-items: center;
-  // Lines the button text and icons up with the card's text
-  margin: 6px -10px 0 -12px;
+  margin: 0 -6px -4px auto;
 
   button {
-    min-width: 0;
-    white-space: nowrap;
+    min-height: 28px;
+    padding: 0 8px;
+    font-weight: 500;
   }
 
-  .spacer {
-    flex: 1;
-  }
-
-  button[mat-icon-button] {
-    color: var(--ink-muted);
+  button:last-child {
+    color: var(--ink);
   }
 }

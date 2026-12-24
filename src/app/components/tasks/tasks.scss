@@ -1,14 +1,30 @@
 @use '@angular/material' as mat;
 
+.panel {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
 .heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
 
   h1 {
     margin: 0;
-    font-size: 1.75rem;
-    font-weight: 700;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
   }
 
   .add {
@@ -16,11 +32,25 @@
   }
 }
 
+.with-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .with-mouse {
+    display: none;
+  }
+
+  .with-touch {
+    display: inline;
+  }
+}
+
 .overdue-toggle {
   padding: 4px 10px;
   background: transparent;
   border: 1px solid var(--overdue);
-  border-radius: 4px;
+  border-radius: 999px;
   color: var(--overdue);
   font: inherit;
   font-size: 0.875rem;
@@ -30,11 +60,6 @@
   &[aria-pressed='true'] {
     background: var(--overdue);
     color: var(--surface);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
   }
 }
 
@@ -82,17 +107,20 @@
 .board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: 16px;
+  gap: 12px;
 }
 
 .column {
   --status: var(--todo);
 
-  padding: 0 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
   background: var(--lane);
-  border-top: 4px solid var(--status);
-  border-radius: 4px 4px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
 
   &.in-progress {
     --status: var(--in-progress);
@@ -102,48 +130,69 @@
     --status: var(--done);
   }
 
+  // The column under a dragged card
+  &:has(.cdk-drop-list-dragging) {
+    background: color-mix(in srgb, var(--status) 7%, var(--lane));
+    border-color: var(--status);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--status) 25%, transparent);
+  }
+
   h2 {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
     margin: 0;
-    padding: 12px 6px;
-    font-size: 1rem;
-    font-weight: 700;
+    padding: 2px 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--status);
+    border-radius: 50%;
   }
 
   .count {
-    color: var(--ink-muted);
-    font-weight: 500;
+    padding: 1px 8px;
+    background: var(--card);
+    border-radius: 999px;
+    color: var(--status);
+    font-size: 0.75rem;
   }
 }
 
 .cards {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 8px;
-  min-height: 120px;
-  border-radius: 6px;
+  min-height: 96px;
 }
 
 .empty {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
   margin: 0;
-  padding: 24px 6px;
+  padding: 0 12px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
   color: var(--ink-muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  text-align: center;
 }
 
 // Drag and drop. The preview is moved to the top layer, outside .cards.
+// `rotate` is separate from `transform`, which the CDK uses to follow the pointer.
 .cdk-drag-preview {
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+  rotate: -1.5deg;
+  box-shadow: 0 20px 40px -8px rgb(0 0 0 / 0.35);
 }
 
 .cdk-drag-placeholder {
-  opacity: 0.35;
-}
-
-.cards.cdk-drop-list-receiving {
-  outline: 2px dashed var(--status);
-  outline-offset: 2px;
+  opacity: 0.3;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -165,6 +214,10 @@
 }
 
 @media (max-width: 720px) {
+  .panel {
+    padding: 14px;
+  }
+
   .board {
     grid-template-columns: minmax(0, 1fr);
   }

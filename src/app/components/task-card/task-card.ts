@@ -1,13 +1,12 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { isOverdue, Task, TaskStatus } from '../../models/task.model';
 
 @Component({
   selector: 'app-task-card',
-  imports: [DatePipe, TitleCasePipe, MatButtonModule, MatIconModule, MatTooltipModule],
+  imports: [DatePipe, TitleCasePipe, MatIconModule, MatTooltipModule],
   templateUrl: './task-card.html',
   styleUrl: './task-card.scss',
   host: { '[class.done]': "task().status === 'done'" },

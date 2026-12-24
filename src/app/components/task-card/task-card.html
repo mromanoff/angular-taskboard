@@ -1,12 +1,36 @@
-<h3>{{ task().title }}</h3>
-<p class="description">{{ task().description }}</p>
+<div class="top">
+  <span class="priority" [class]="task().priority">{{ task().priority | titlecase }}</span>
+  @if (task().tags?.length) {
+    <ul class="tags" aria-label="Tags">
+      @for (tag of task().tags; track tag) {
+        <li>{{ tag }}</li>
+      }
+    </ul>
+  }
+  <div class="tools">
+    <button
+      type="button"
+      matTooltip="Edit"
+      [attr.aria-label]="'Edit: ' + task().title"
+      (click)="edit.emit()"
+    >
+      <mat-icon>edit</mat-icon>
+    </button>
+    <button
+      type="button"
+      matTooltip="Delete"
+      [attr.aria-label]="'Delete: ' + task().title"
+      (click)="remove.emit()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+    <mat-icon class="grip" aria-hidden="true">drag_indicator</mat-icon>
+  </div>
+</div>
 
-@if (task().tags?.length) {
-  <ul class="tags" aria-label="Tags">
-    @for (tag of task().tags; track tag) {
-      <li>{{ tag }}</li>
-    }
-  </ul>
+<h3>{{ task().title }}</h3>
+@if (task().description) {
+  <p class="description">{{ task().description }}</p>
 }
 
 @if (subtaskCount() > 0) {
@@ -20,8 +44,7 @@
   </div>
 }
 
-<div class="meta">
-  <span class="priority" [class]="task().priority">{{ task().priority | titlecase }}</span>
+<div class="bottom">
   @if (task().dueDate) {
     <span class="due" [class.overdue]="overdue()">
       {{ overdue() ? 'Overdue since' : 'Due' }} {{ task().dueDate | date: 'MMM d' }}
@@ -34,40 +57,22 @@
       <span class="cdk-visually-hidden">comments</span>
     </span>
   }
-</div>
-
-<div class="actions">
-  <button
-    mat-button
-    [attr.aria-label]="nextStep().label + ': ' + task().title"
-    (click)="move.emit(nextStep().status)"
-  >
-    {{ nextStep().label }}
-  </button>
-  @if (task().status === 'in-progress') {
+  <div class="steps">
+    @if (task().status === 'in-progress') {
+      <button
+        type="button"
+        [attr.aria-label]="'Move back to To do: ' + task().title"
+        (click)="move.emit('todo')"
+      >
+        Move back
+      </button>
+    }
     <button
-      mat-button
-      [attr.aria-label]="'Move back to To do: ' + task().title"
-      (click)="move.emit('todo')"
+      type="button"
+      [attr.aria-label]="nextStep().label + ': ' + task().title"
+      (click)="move.emit(nextStep().status)"
     >
-      Move back
+      {{ nextStep().label }}
     </button>
-  }
-  <span class="spacer"></span>
-  <button
-    mat-icon-button
-    matTooltip="Edit"
-    [attr.aria-label]="'Edit: ' + task().title"
-    (click)="edit.emit()"
-  >
-    <mat-icon>edit</mat-icon>
-  </button>
-  <button
-    mat-icon-button
-    matTooltip="Delete"
-    [attr.aria-label]="'Delete: ' + task().title"
-    (click)="remove.emit()"
-  >
-    <mat-icon>delete</mat-icon>
-  </button>
+  </div>
 </div>

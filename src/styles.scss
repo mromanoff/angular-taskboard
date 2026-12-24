@@ -8,28 +8,44 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$cyan-palette,
-        tertiary: mat.$orange-palette,
+        primary: mat.$azure-palette,
+        tertiary: mat.$violet-palette,
       ),
-      typography: 'Hanken Grotesk',
+      typography: 'Geist',
       density: 0,
     )
   );
 
-  // Material's cyan is neon in dark mode, so soften it
-  --mat-sys-primary: light-dark(#00696f, #7cc9ce);
+  // The board's own colors: neutral surfaces, so only status and priority carry color.
+  // Each status keeps its color on the board and the dashboard.
+  --wall: light-dark(#fafafa, #0a0a0a);
+  --surface: light-dark(#ffffff, #171717);
+  --lane: light-dark(#f7f7f7, #1f1f1f);
+  --card: light-dark(#ffffff, #0f0f0f);
+  --muted: light-dark(#f0f0f0, #2a2a2a);
+  --line: light-dark(#e2e2e2, #303030);
+  --ink: light-dark(#171717, #fafafa);
+  --ink-muted: light-dark(#636363, #a3a3a3);
+  --todo: light-dark(#0284c7, #38bdf8);
+  --in-progress: light-dark(#7c3aed, #a78bfa);
+  --done: light-dark(#047857, #34d399);
+  --high: light-dark(#be123c, #fb7185);
+  --medium: light-dark(#a14a07, #fbbf24);
+  --low: light-dark(#047857, #34d399);
+  --overdue: var(--high);
 
-  // The board's own colors. Each status keeps its color on the board and the dashboard.
-  --wall: light-dark(#e6ecee, #11191d);
-  --lane: light-dark(#dae2e5, #182227);
-  --surface: light-dark(#ffffff, #212d33);
-  --line: light-dark(#c9d3d7, #35444b);
-  --ink: light-dark(#14252d, #e4ecee);
-  --ink-muted: light-dark(#4b5f69, #a3b3ba);
-  --todo: light-dark(#5a7480, #8fa8b4);
-  --in-progress: light-dark(#c06a00, #f0a43a);
-  --done: light-dark(#23795a, #5cc198);
-  --overdue: light-dark(#b8233a, #ff8c98);
+  // Material's palettes are tinted, so point its main roles at the neutrals above
+  --mat-sys-primary: var(--ink);
+  --mat-sys-on-primary: var(--surface);
+  --mat-sys-secondary-container: var(--muted);
+  --mat-sys-on-secondary-container: var(--ink);
+  --mat-sys-surface: var(--surface);
+  --mat-sys-surface-container: var(--surface);
+  --mat-sys-surface-container-high: var(--surface);
+  --mat-sys-on-surface: var(--ink);
+  --mat-sys-on-surface-variant: var(--ink-muted);
+  --mat-sys-outline: light-dark(#8a8a8a, #737373);
+  --mat-sys-outline-variant: var(--line);
 }
 
 // Overlays such as the task form are attached to body, so the theme class sits there
@@ -46,6 +62,20 @@ body {
   margin: 0;
   background: var(--wall);
   color: var(--ink);
-  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-family: 'Geist', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+// Material hides the browser's outline and only tints the button, which is easy to miss
+:focus-visible,
+.mdc-button:focus-visible,
+.mat-mdc-icon-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+.mat-mdc-select:focus-visible {
+  outline: none;
 }

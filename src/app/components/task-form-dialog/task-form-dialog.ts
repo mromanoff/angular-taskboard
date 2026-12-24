@@ -76,7 +76,6 @@ export class TaskFormDialog {
     (path) => {
       required(path.title, { message: 'Enter a title' });
       minLength(path.title, 3, { message: 'Use at least 3 characters' });
-      required(path.description, { message: 'Enter a description' });
       minLength(path.description, 10, { message: 'Use at least 10 characters' });
     },
     {
