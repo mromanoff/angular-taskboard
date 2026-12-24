@@ -92,7 +92,7 @@
               baseChart
               [type]="pieChartType"
               [data]="pieChartData()"
-              [options]="pieChartOptions">
+              [options]="pieChartOptions()">
             </canvas>
           } @else {
             <div class="empty-state">
@@ -114,7 +114,7 @@
               baseChart
               [type]="barChartType"
               [data]="barChartData()"
-              [options]="barChartOptions">
+              [options]="barChartOptions()">
             </canvas>
           } @else {
             <div class="empty-state">
@@ -136,7 +136,7 @@
               baseChart
               [type]="lineChartType"
               [data]="lineChartData()"
-              [options]="lineChartOptions">
+              [options]="lineChartOptions()">
             </canvas>
           } @else {
             <div class="empty-state">

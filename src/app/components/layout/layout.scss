@@ -28,3 +28,18 @@ nav {
   min-height: calc(100vh - 64px);
   background-color: inherit;
 }
+
+@media (max-width: 480px) {
+  // Labels are enough here: the icons push the theme toggle off a phone screen
+  nav {
+    gap: 0;
+
+    a mat-icon {
+      display: none;
+    }
+  }
+
+  .main-content {
+    padding: 1rem 0;
+  }
+}

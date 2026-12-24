@@ -491,7 +491,8 @@
       color: #b0b0b0;
     }
 
-    .tag-filter {
+    // Nested as deep as the light styles above, or their specificity wins
+    .filters .filter-controls .tag-filter {
       .tag-filter-label {
         color: #b0b0b0;
       }
@@ -616,6 +617,10 @@
     flex-direction: column;
     gap: 20px;
     padding: 16px;
+
+    .filters-and-sort {
+      flex-direction: column;
+    }
 
     .filters {
       .filter-controls {

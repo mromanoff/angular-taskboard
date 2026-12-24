@@ -23,6 +23,8 @@ export interface Task {
   status: TaskStatus;
   dueDate: Date | null;
   createdAt: Date;
+  /** Set by TaskService when the task moves to done, cleared when it is reopened. */
+  completedAt?: Date | null;
   tags?: string[];
   subtasks?: Subtask[];
   comments?: Comment[];

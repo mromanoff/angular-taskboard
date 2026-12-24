@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
 import { TaskService } from '../../services/task.service';
+import { ThemeService } from '../../services/theme.service';
 import { Task } from '../../models/task.model';
 
 @Component({
@@ -15,6 +16,14 @@ import { Task } from '../../models/task.model';
 })
 export class Dashboard implements OnInit {
   private taskService = inject(TaskService);
+  private themeService = inject(ThemeService);
+
+  // Chart.js draws on a canvas, so it can't pick these up from CSS
+  private readonly chartColors = computed(() =>
+    this.themeService.theme() === 'dark'
+      ? { text: '#e0e0e0', grid: 'rgba(255, 255, 255, 0.12)' }
+      : { text: '#424242', grid: 'rgba(0, 0, 0, 0.1)' }
+  );
 
   // Statistics
   readonly stats = this.taskService.taskStats;
@@ -40,11 +49,12 @@ export class Dashboard implements OnInit {
     };
   });
 
-  public pieChartOptions: ChartConfiguration<'pie'>['options'] = {
+  public pieChartOptions = computed<ChartConfiguration<'pie'>['options']>(() => ({
     responsive: true,
     maintainAspectRatio: true,
     plugins: {
       legend: {
+        labels: { color: this.chartColors().text },
         display: true,
         position: 'bottom',
       },
@@ -60,7 +70,7 @@ export class Dashboard implements OnInit {
         },
       },
     },
-  };
+  }));
 
   // Bar Chart - Task Priority Distribution
   public readonly barChartType = 'bar' as const;
@@ -83,7 +93,7 @@ export class Dashboard implements OnInit {
     };
   });
 
-  public barChartOptions: ChartConfiguration<'bar'>['options'] = {
+  public barChartOptions = computed<ChartConfiguration<'bar'>['options']>(() => ({
     responsive: true,
     maintainAspectRatio: true,
     plugins: {
@@ -92,14 +102,20 @@ export class Dashboard implements OnInit {
       },
     },
     scales: {
+      x: {
+        ticks: { color: this.chartColors().text },
+        grid: { color: this.chartColors().grid },
+      },
       y: {
         beginAtZero: true,
+        grid: { color: this.chartColors().grid },
         ticks: {
+          color: this.chartColors().text,
           stepSize: 1,
         },
       },
     },
-  };
+  }));
 
   // Line Chart - Task Completion Trends (Last 7 Days)
   public readonly lineChartType = 'line' as const;
@@ -119,11 +135,14 @@ export class Dashboard implements OnInit {
         createdCounts[createdDayIndex]++;
       }
 
-      // For completed tasks, we'll estimate based on status
-      // In a real app, you'd have a 'completedAt' field
-      if (task.status === 'done') {
-        // Assume recently completed tasks were done today (for demo purposes)
-        completedCounts[6]++; // Last day (today)
+      if (task.completedAt) {
+        const completedDate = new Date(task.completedAt);
+        const completedDayIndex = last7Days.findIndex((date) =>
+          this.isSameDay(date, completedDate)
+        );
+        if (completedDayIndex !== -1) {
+          completedCounts[completedDayIndex]++;
+        }
       }
     });
 
@@ -150,24 +169,31 @@ export class Dashboard implements OnInit {
     };
   });
 
-  public lineChartOptions: ChartConfiguration<'line'>['options'] = {
+  public lineChartOptions = computed<ChartConfiguration<'line'>['options']>(() => ({
     responsive: true,
     maintainAspectRatio: true,
     plugins: {
       legend: {
+        labels: { color: this.chartColors().text },
         display: true,
         position: 'bottom',
       },
     },
     scales: {
+      x: {
+        ticks: { color: this.chartColors().text },
+        grid: { color: this.chartColors().grid },
+      },
       y: {
         beginAtZero: true,
+        grid: { color: this.chartColors().grid },
         ticks: {
+          color: this.chartColors().text,
           stepSize: 1,
         },
       },
     },
-  };
+  }));
 
   ngOnInit() {
     // Chart.js will initialize when the component loads
