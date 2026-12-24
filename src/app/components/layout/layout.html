@@ -15,7 +15,8 @@
     mat-icon-button
     (click)="toggleTheme()"
     [title]="theme() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
-    aria-label="Toggle theme">
+    aria-label="Toggle theme"
+  >
     <mat-icon>{{ theme() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
   </button>
 </header>

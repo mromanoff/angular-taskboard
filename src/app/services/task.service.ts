@@ -2,13 +2,19 @@ import { Injectable, signal, computed, effect } from '@angular/core';
 import { createSampleTasks } from '../data/sample-tasks';
 import { isOverdue, Task, TaskStatus, TaskPriority, Subtask, Comment } from '../models/task.model';
 
-export type SortOption = 'priority-desc' | 'priority-asc' | 'due-date-asc' | 'due-date-desc' | 'created-desc' | 'created-asc';
+export type SortOption =
+  | 'priority-desc'
+  | 'priority-asc'
+  | 'due-date-asc'
+  | 'due-date-desc'
+  | 'created-desc'
+  | 'created-asc';
 
 // v2: tasks carry `completedAt`, and boards saved with the old fixed 2025 sample dates are left behind
 const STORAGE_KEY = 'angular-taskboard-tasks-v2';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TaskService {
   private tasksSignal = signal<Task[]>(this.getInitialTasks());
@@ -46,7 +52,7 @@ export class TaskService {
         this.filterOverdueSignal(),
         this.filterTagsSignal().length > 0,
         this.searchQuerySignal().trim() !== '',
-      ].filter(Boolean).length
+      ].filter(Boolean).length,
   );
 
   // Filtered and sorted tasks
@@ -61,30 +67,29 @@ export class TaskService {
 
     // Apply filters
     if (filterPriority !== 'all') {
-      tasks = tasks.filter(task => task.priority === filterPriority);
+      tasks = tasks.filter((task) => task.priority === filterPriority);
     }
 
     if (filterStatus !== 'all') {
-      tasks = tasks.filter(task => task.status === filterStatus);
+      tasks = tasks.filter((task) => task.status === filterStatus);
     }
 
     if (filterOverdue) {
-      tasks = tasks.filter(task => isOverdue(task));
+      tasks = tasks.filter((task) => isOverdue(task));
     }
 
     // Apply tag filter
     if (filterTags.length > 0) {
-      tasks = tasks.filter(task =>
-        filterTags.every(tag => task.tags?.includes(tag) || false)
-      );
+      tasks = tasks.filter((task) => filterTags.every((tag) => task.tags?.includes(tag) || false));
     }
 
     // Apply search filter
     if (searchQuery) {
-      tasks = tasks.filter(task => {
+      tasks = tasks.filter((task) => {
         const titleMatch = task.title.toLowerCase().includes(searchQuery);
         const descriptionMatch = task.description?.toLowerCase().includes(searchQuery);
-        const tagsMatch = task.tags?.some(tag => tag.toLowerCase().includes(searchQuery)) || false;
+        const tagsMatch =
+          task.tags?.some((tag) => tag.toLowerCase().includes(searchQuery)) || false;
         return titleMatch || descriptionMatch || tagsMatch;
       });
     }
@@ -115,13 +120,13 @@ export class TaskService {
         });
         break;
       case 'created-asc':
-        sortedTasks.sort((a, b) =>
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        sortedTasks.sort(
+          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
         );
         break;
       case 'created-desc':
-        sortedTasks.sort((a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        sortedTasks.sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
         break;
     }
@@ -132,9 +137,9 @@ export class TaskService {
   readonly tasksByStatus = computed(() => {
     const tasks = this.filteredAndSortedTasks();
     return {
-      todo: tasks.filter(task => task.status === 'todo'),
-      inProgress: tasks.filter(task => task.status === 'in-progress'),
-      done: tasks.filter(task => task.status === 'done')
+      todo: tasks.filter((task) => task.status === 'todo'),
+      inProgress: tasks.filter((task) => task.status === 'in-progress'),
+      done: tasks.filter((task) => task.status === 'done'),
     };
   });
 
@@ -142,10 +147,10 @@ export class TaskService {
     const tasks = this.tasksSignal();
     return {
       total: tasks.length,
-      todo: tasks.filter(task => task.status === 'todo').length,
-      inProgress: tasks.filter(task => task.status === 'in-progress').length,
-      done: tasks.filter(task => task.status === 'done').length,
-      overdue: tasks.filter(task => isOverdue(task)).length
+      todo: tasks.filter((task) => task.status === 'todo').length,
+      inProgress: tasks.filter((task) => task.status === 'in-progress').length,
+      done: tasks.filter((task) => task.status === 'done').length,
+      overdue: tasks.filter((task) => isOverdue(task)).length,
     };
   });
 
@@ -154,7 +159,7 @@ export class TaskService {
   }
 
   getTaskById(id: string): Task | undefined {
-    return this.tasksSignal().find(task => task.id === id);
+    return this.tasksSignal().find((task) => task.id === id);
   }
 
   addTask(taskData: Omit<Task, 'id' | 'createdAt' | 'completedAt'>): Task {
@@ -169,18 +174,21 @@ export class TaskService {
       comments: taskData.comments || [],
       id: this.generateId(),
       createdAt: new Date(),
-      completedAt: taskData.status === 'done' ? new Date() : null
+      completedAt: taskData.status === 'done' ? new Date() : null,
     };
 
-    this.tasksSignal.update(tasks => [...tasks, newTask]);
+    this.tasksSignal.update((tasks) => [...tasks, newTask]);
     return newTask;
   }
 
-  updateTask(id: string, updates: Partial<Omit<Task, 'id' | 'createdAt' | 'completedAt'>>): Task | undefined {
+  updateTask(
+    id: string,
+    updates: Partial<Omit<Task, 'id' | 'createdAt' | 'completedAt'>>,
+  ): Task | undefined {
     let updatedTask: Task | undefined;
 
-    this.tasksSignal.update(tasks =>
-      tasks.map(task => {
+    this.tasksSignal.update((tasks) =>
+      tasks.map((task) => {
         if (task.id === id) {
           updatedTask = { ...task, ...updates };
           if (updatedTask.status !== task.status) {
@@ -189,7 +197,7 @@ export class TaskService {
           return updatedTask;
         }
         return task;
-      })
+      }),
     );
 
     return updatedTask;
@@ -197,7 +205,7 @@ export class TaskService {
 
   deleteTask(id: string): boolean {
     const initialLength = this.tasksSignal().length;
-    this.tasksSignal.update(tasks => tasks.filter(task => task.id !== id));
+    this.tasksSignal.update((tasks) => tasks.filter((task) => task.id !== id));
     return this.tasksSignal().length < initialLength;
   }
 
@@ -241,8 +249,8 @@ export class TaskService {
   readonly allTags = computed(() => {
     const tasks = this.tasksSignal();
     const tagSet = new Set<string>();
-    tasks.forEach(task => {
-      task.tags?.forEach(tag => tagSet.add(tag));
+    tasks.forEach((task) => {
+      task.tags?.forEach((tag) => tagSet.add(tag));
     });
     return Array.from(tagSet).sort();
   });
@@ -256,11 +264,11 @@ export class TaskService {
       id: this.generateId(),
       title,
       completed: false,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
     this.updateTask(taskId, {
-      subtasks: [...(task.subtasks || []), newSubtask]
+      subtasks: [...(task.subtasks || []), newSubtask],
     });
 
     return newSubtask;
@@ -270,10 +278,8 @@ export class TaskService {
     const task = this.getTaskById(taskId);
     if (!task || !task.subtasks) return false;
 
-    const updatedSubtasks = task.subtasks.map(subtask =>
-      subtask.id === subtaskId
-        ? { ...subtask, completed: !subtask.completed }
-        : subtask
+    const updatedSubtasks = task.subtasks.map((subtask) =>
+      subtask.id === subtaskId ? { ...subtask, completed: !subtask.completed } : subtask,
     );
 
     this.updateTask(taskId, { subtasks: updatedSubtasks });
@@ -284,7 +290,7 @@ export class TaskService {
     const task = this.getTaskById(taskId);
     if (!task || !task.subtasks) return false;
 
-    const updatedSubtasks = task.subtasks.filter(subtask => subtask.id !== subtaskId);
+    const updatedSubtasks = task.subtasks.filter((subtask) => subtask.id !== subtaskId);
     this.updateTask(taskId, { subtasks: updatedSubtasks });
     return true;
   }
@@ -298,11 +304,11 @@ export class TaskService {
       id: this.generateId(),
       text,
       author,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
     this.updateTask(taskId, {
-      comments: [...(task.comments || []), newComment]
+      comments: [...(task.comments || []), newComment],
     });
 
     return newComment;
@@ -312,7 +318,7 @@ export class TaskService {
     const task = this.getTaskById(taskId);
     if (!task || !task.comments) return false;
 
-    const updatedComments = task.comments.filter(comment => comment.id !== commentId);
+    const updatedComments = task.comments.filter((comment) => comment.id !== commentId);
     this.updateTask(taskId, { comments: updatedComments });
     return true;
   }

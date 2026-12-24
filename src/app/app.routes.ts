@@ -14,8 +14,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         title: 'Dashboard | Taskboard',
-        loadComponent: () =>
-          import('./components/dashboard/dashboard').then((m) => m.Dashboard),
+        loadComponent: () => import('./components/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'tasks',

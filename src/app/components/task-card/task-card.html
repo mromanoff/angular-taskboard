@@ -14,7 +14,8 @@
     <progress
       [value]="subtasksDone()"
       [max]="subtaskCount()"
-      [attr.aria-label]="'Subtasks of ' + task().title"></progress>
+      [attr.aria-label]="'Subtasks of ' + task().title"
+    ></progress>
     <span>{{ subtasksDone() }} of {{ subtaskCount() }} subtasks</span>
   </div>
 }
@@ -39,14 +40,16 @@
   <button
     mat-button
     [attr.aria-label]="nextStep().label + ': ' + task().title"
-    (click)="move.emit(nextStep().status)">
+    (click)="move.emit(nextStep().status)"
+  >
     {{ nextStep().label }}
   </button>
   @if (task().status === 'in-progress') {
     <button
       mat-button
       [attr.aria-label]="'Move back to To do: ' + task().title"
-      (click)="move.emit('todo')">
+      (click)="move.emit('todo')"
+    >
       Move back
     </button>
   }
@@ -55,14 +58,16 @@
     mat-icon-button
     matTooltip="Edit"
     [attr.aria-label]="'Edit: ' + task().title"
-    (click)="edit.emit()">
+    (click)="edit.emit()"
+  >
     <mat-icon>edit</mat-icon>
   </button>
   <button
     mat-icon-button
     matTooltip="Delete"
     [attr.aria-label]="'Delete: ' + task().title"
-    (click)="remove.emit()">
+    (click)="remove.emit()"
+  >
     <mat-icon>delete</mat-icon>
   </button>
 </div>

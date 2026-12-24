@@ -6,13 +6,7 @@ import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-layout',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    MatButtonModule,
-    MatIconModule,
-  ],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
 })
