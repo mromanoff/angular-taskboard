@@ -1,6 +1,12 @@
-import { Component, inject, Inject, signal } from '@angular/core';
+import { Component, inject, Inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  FormControl,
+} from '@angular/forms';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -50,6 +56,7 @@ export interface TaskFormResult {
     MatExpansionModule,
   ],
   templateUrl: './task-form-dialog.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './task-form-dialog.scss',
 })
 export class TaskFormDialog {
@@ -105,13 +112,13 @@ export class TaskFormDialog {
   addTag(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();
     if (value) {
-      this.tags.update(tags => [...tags, value]);
+      this.tags.update((tags) => [...tags, value]);
     }
     event.chipInput!.clear();
   }
 
   removeTag(tag: string): void {
-    this.tags.update(tags => tags.filter(t => t !== tag));
+    this.tags.update((tags) => tags.filter((t) => t !== tag));
   }
 
   // Subtask management
@@ -122,21 +129,21 @@ export class TaskFormDialog {
         id: `subtask-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         title,
         completed: false,
-        createdAt: new Date()
+        createdAt: new Date(),
       };
-      this.subtasks.update(subtasks => [...subtasks, newSubtask]);
+      this.subtasks.update((subtasks) => [...subtasks, newSubtask]);
       this.newSubtaskControl.reset();
     }
   }
 
   toggleSubtask(subtask: Subtask): void {
-    this.subtasks.update(subtasks =>
-      subtasks.map(s => s.id === subtask.id ? { ...s, completed: !s.completed } : s)
+    this.subtasks.update((subtasks) =>
+      subtasks.map((s) => (s.id === subtask.id ? { ...s, completed: !s.completed } : s)),
     );
   }
 
   deleteSubtask(subtaskId: string): void {
-    this.subtasks.update(subtasks => subtasks.filter(s => s.id !== subtaskId));
+    this.subtasks.update((subtasks) => subtasks.filter((s) => s.id !== subtaskId));
   }
 
   // Comment management
@@ -147,15 +154,15 @@ export class TaskFormDialog {
         id: `comment-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         text,
         author: 'User',
-        createdAt: new Date()
+        createdAt: new Date(),
       };
-      this.comments.update(comments => [...comments, newComment]);
+      this.comments.update((comments) => [...comments, newComment]);
       this.newCommentControl.reset();
     }
   }
 
   deleteComment(commentId: string): void {
-    this.comments.update(comments => comments.filter(c => c.id !== commentId));
+    this.comments.update((comments) => comments.filter((c) => c.id !== commentId));
   }
 
   formatDate(date: Date): string {
@@ -165,7 +172,7 @@ export class TaskFormDialog {
   getSubtaskProgress(): number {
     const total = this.subtasks().length;
     if (total === 0) return 0;
-    const completed = this.subtasks().filter(s => s.completed).length;
+    const completed = this.subtasks().filter((s) => s.completed).length;
     return Math.round((completed / total) * 100);
   }
 
@@ -176,7 +183,7 @@ export class TaskFormDialog {
         ...formValue,
         tags: this.tags(),
         subtasks: this.subtasks(),
-        comments: this.comments()
+        comments: this.comments(),
       };
       this.dialogRef.close(result);
     }

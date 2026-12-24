@@ -1,4 +1,11 @@
-import { Component, computed, inject, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +19,7 @@ import { Task } from '../../models/task.model';
   selector: 'app-dashboard',
   imports: [CommonModule, MatCardModule, MatIconModule, BaseChartDirective],
   templateUrl: './dashboard.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.scss',
 })
 export class Dashboard implements OnInit {
@@ -22,7 +30,7 @@ export class Dashboard implements OnInit {
   private readonly chartColors = computed(() =>
     this.themeService.theme() === 'dark'
       ? { text: '#e0e0e0', grid: 'rgba(255, 255, 255, 0.12)' }
-      : { text: '#424242', grid: 'rgba(0, 0, 0, 0.1)' }
+      : { text: '#424242', grid: 'rgba(0, 0, 0, 0.1)' },
   );
 
   // Statistics
@@ -128,9 +136,7 @@ export class Dashboard implements OnInit {
     tasks.forEach((task) => {
       // Count tasks created in the last 7 days
       const createdDate = new Date(task.createdAt);
-      const createdDayIndex = last7Days.findIndex(
-        (date) => this.isSameDay(date, createdDate)
-      );
+      const createdDayIndex = last7Days.findIndex((date) => this.isSameDay(date, createdDate));
       if (createdDayIndex !== -1) {
         createdCounts[createdDayIndex]++;
       }
@@ -138,7 +144,7 @@ export class Dashboard implements OnInit {
       if (task.completedAt) {
         const completedDate = new Date(task.completedAt);
         const completedDayIndex = last7Days.findIndex((date) =>
-          this.isSameDay(date, completedDate)
+          this.isSameDay(date, completedDate),
         );
         if (completedDayIndex !== -1) {
           completedCounts[completedDayIndex]++;

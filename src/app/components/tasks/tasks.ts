@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,10 +11,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormsModule } from '@angular/forms';
-import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+import {
+  DragDropModule,
+  CdkDragDrop,
+  moveItemInArray,
+  transferArrayItem,
+} from '@angular/cdk/drag-drop';
 import { TaskService, SortOption } from '../../services/task.service';
 import { Task, TaskStatus, TaskPriority } from '../../models/task.model';
-import { TaskFormDialog, TaskFormDialogData, TaskFormResult } from '../task-form-dialog/task-form-dialog';
+import {
+  TaskFormDialog,
+  TaskFormDialogData,
+  TaskFormResult,
+} from '../task-form-dialog/task-form-dialog';
 
 @Component({
   selector: 'app-tasks',
@@ -34,6 +43,7 @@ import { TaskFormDialog, TaskFormDialogData, TaskFormResult } from '../task-form
     DragDropModule,
   ],
   templateUrl: './tasks.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tasks.scss',
 })
 export class Tasks {
@@ -67,10 +77,14 @@ export class Tasks {
 
   getPriorityColor(priority: string): string {
     switch (priority) {
-      case 'high': return 'warn';
-      case 'medium': return 'accent';
-      case 'low': return 'primary';
-      default: return '';
+      case 'high':
+        return 'warn';
+      case 'medium':
+        return 'accent';
+      case 'low':
+        return 'primary';
+      default:
+        return '';
     }
   }
 
@@ -157,7 +171,7 @@ export class Tasks {
     const currentTags = this.filterTags();
     if (currentTags.includes(tag)) {
       // Remove tag from filter
-      this.taskService.setFilterTags(currentTags.filter(t => t !== tag));
+      this.taskService.setFilterTags(currentTags.filter((t) => t !== tag));
     } else {
       // Add tag to filter
       this.taskService.setFilterTags([...currentTags, tag]);
