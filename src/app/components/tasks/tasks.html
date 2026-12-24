@@ -1,141 +1,162 @@
-<div class="heading">
-  <h1>Tasks</h1>
-  @if (stats().overdue > 0 || filterOverdue()) {
-    <button
-      class="overdue-toggle"
-      type="button"
-      [attr.aria-pressed]="filterOverdue()"
-      (click)="toggleOverdue()"
-    >
-      {{ filterOverdue() ? 'Showing overdue only' : stats().overdue + ' overdue' }}
-    </button>
-  }
-  <button class="add" mat-flat-button (click)="openAddTaskDialog()">
-    <mat-icon>add</mat-icon>
-    Add task
-  </button>
-</div>
-
-<div class="filter-bar" role="search">
-  <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
-    <mat-icon matPrefix>search</mat-icon>
-    <input
-      #search
-      matInput
-      type="text"
-      aria-label="Search tasks"
-      placeholder="Search tasks"
-      [value]="searchQuery()"
-      (input)="setSearch(search.value)"
-    />
-    @if (searchQuery()) {
-      <button matSuffix mat-icon-button aria-label="Clear search" (click)="setSearch('')">
-        <mat-icon>close</mat-icon>
+<div class="panel">
+  <div class="heading">
+    <div>
+      <h1>Tasks</h1>
+      <p id="move-hint">
+        <span class="with-mouse"
+          >Drag a card, or focus it and press the left or right arrow key to move it.</span
+        >
+        <span class="with-touch">Press and hold a card to drag it.</span>
+      </p>
+    </div>
+    @if (stats().overdue > 0 || filterOverdue()) {
+      <button
+        class="overdue-toggle"
+        type="button"
+        [attr.aria-pressed]="filterOverdue()"
+        (click)="toggleOverdue()"
+      >
+        {{ filterOverdue() ? 'Showing overdue only' : stats().overdue + ' overdue' }}
       </button>
     }
-  </mat-form-field>
-
-  <button
-    class="filters-toggle"
-    mat-stroked-button
-    aria-controls="filters"
-    [attr.aria-expanded]="filtersOpen()"
-    (click)="filtersOpen.set(!filtersOpen())"
-  >
-    Filters and sort
-  </button>
-
-  <div id="filters" class="filters" [class.open]="filtersOpen()">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-select
-        aria-label="Priority"
-        [value]="filterPriority()"
-        (selectionChange)="setPriority($event.value)"
-      >
-        <mat-option value="all">Any priority</mat-option>
-        <mat-option value="high">High priority</mat-option>
-        <mat-option value="medium">Medium priority</mat-option>
-        <mat-option value="low">Low priority</mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-select
-        aria-label="Status"
-        [value]="filterStatus()"
-        (selectionChange)="setStatus($event.value)"
-      >
-        <mat-option value="all">Any status</mat-option>
-        <mat-option value="todo">To do</mat-option>
-        <mat-option value="in-progress">In progress</mat-option>
-        <mat-option value="done">Done</mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    @if (allTags().length > 0) {
-      <mat-form-field class="tag-filter" appearance="outline" subscriptSizing="dynamic">
-        <mat-select
-          multiple
-          aria-label="Tags"
-          placeholder="Any tag"
-          [value]="filterTags()"
-          (selectionChange)="setTags($event.value)"
-        >
-          @for (tag of allTags(); track tag) {
-            <mat-option [value]="tag">{{ tag }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    }
-
-    <mat-form-field class="sort" appearance="outline" subscriptSizing="dynamic">
-      <mat-select
-        aria-label="Sort by"
-        [value]="sortOption()"
-        (selectionChange)="setSort($event.value)"
-      >
-        <mat-option value="priority-desc">Highest priority first</mat-option>
-        <mat-option value="priority-asc">Lowest priority first</mat-option>
-        <mat-option value="due-date-asc">Due soonest first</mat-option>
-        <mat-option value="due-date-desc">Due latest first</mat-option>
-        <mat-option value="created-desc">Newest first</mat-option>
-        <mat-option value="created-asc">Oldest first</mat-option>
-      </mat-select>
-    </mat-form-field>
+    <button class="add" mat-flat-button (click)="openAddTaskDialog()">
+      <mat-icon>add</mat-icon>
+      Add task
+    </button>
   </div>
 
-  @if (activeFilterCount() > 0) {
-    <button class="clear" mat-button (click)="clearFilters()">Clear filters</button>
-  }
-</div>
+  <div class="filter-bar" role="search">
+    <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        #search
+        matInput
+        type="text"
+        aria-label="Search tasks"
+        placeholder="Search tasks"
+        [value]="searchQuery()"
+        (input)="setSearch(search.value)"
+      />
+      @if (searchQuery()) {
+        <button matSuffix mat-icon-button aria-label="Clear search" (click)="setSearch('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
 
-<div class="board" cdkDropListGroup>
-  @for (column of columns(); track column.status) {
-    <section class="column" [class]="column.status" [attr.aria-label]="column.title">
-      <h2>
-        {{ column.title }}
-        <span class="count">{{ column.tasks.length }}</span>
-      </h2>
-      <div
-        class="cards"
-        cdkDropList
-        [cdkDropListData]="column.tasks"
-        (cdkDropListDropped)="drop($event, column.status)"
-      >
-        @for (task of column.tasks; track task.id) {
-          <app-task-card
-            cdkDrag
-            [task]="task"
-            (move)="moveTask(task, $event)"
-            (edit)="openEditTaskDialog(task)"
-            (remove)="deleteTask(task)"
-          />
-        } @empty {
-          <p class="empty">
-            {{ activeFilterCount() > 0 ? 'No tasks match your filters.' : column.empty }}
-          </p>
-        }
-      </div>
-    </section>
-  }
+    <button
+      class="filters-toggle"
+      mat-stroked-button
+      aria-controls="filters"
+      [attr.aria-expanded]="filtersOpen()"
+      (click)="filtersOpen.set(!filtersOpen())"
+    >
+      Filters and sort
+    </button>
+
+    <div id="filters" class="filters" [class.open]="filtersOpen()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select
+          aria-label="Priority"
+          [value]="filterPriority()"
+          (selectionChange)="setPriority($event.value)"
+        >
+          <mat-option value="all">Any priority</mat-option>
+          <mat-option value="high">High priority</mat-option>
+          <mat-option value="medium">Medium priority</mat-option>
+          <mat-option value="low">Low priority</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select
+          aria-label="Status"
+          [value]="filterStatus()"
+          (selectionChange)="setStatus($event.value)"
+        >
+          <mat-option value="all">Any status</mat-option>
+          <mat-option value="todo">To do</mat-option>
+          <mat-option value="in-progress">In progress</mat-option>
+          <mat-option value="done">Done</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (allTags().length > 0) {
+        <mat-form-field class="tag-filter" appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            multiple
+            aria-label="Tags"
+            placeholder="Any tag"
+            [value]="filterTags()"
+            (selectionChange)="setTags($event.value)"
+          >
+            @for (tag of allTags(); track tag) {
+              <mat-option [value]="tag">{{ tag }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      <mat-form-field class="sort" appearance="outline" subscriptSizing="dynamic">
+        <mat-select
+          aria-label="Sort by"
+          [value]="sortOption()"
+          (selectionChange)="setSort($event.value)"
+        >
+          <mat-option value="priority-desc">Highest priority first</mat-option>
+          <mat-option value="priority-asc">Lowest priority first</mat-option>
+          <mat-option value="due-date-asc">Due soonest first</mat-option>
+          <mat-option value="due-date-desc">Due latest first</mat-option>
+          <mat-option value="created-desc">Newest first</mat-option>
+          <mat-option value="created-asc">Oldest first</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (activeFilterCount() > 0) {
+      <button class="clear" mat-button (click)="clearFilters()">Clear filters</button>
+    }
+  </div>
+
+  <div class="board" cdkDropListGroup>
+    @for (column of columns(); track column.status) {
+      <section class="column" [class]="column.status" [attr.aria-label]="column.title">
+        <h2>
+          <span class="dot" aria-hidden="true"></span>
+          {{ column.title }}
+          <span class="count">{{ column.tasks.length }}</span>
+        </h2>
+        <div
+          class="cards"
+          cdkDropList
+          [cdkDropListData]="column.tasks"
+          (cdkDropListDropped)="drop($event, column.status)"
+        >
+          @for (task of column.tasks; track task.id) {
+            <app-task-card
+              cdkDrag
+              tabindex="0"
+              role="group"
+              aria-roledescription="draggable card"
+              aria-describedby="move-hint"
+              [attr.aria-label]="task.title + ', ' + column.title"
+              [attr.data-task-id]="task.id"
+              [cdkDragStartDelay]="dragDelay"
+              [task]="task"
+              (keydown.arrowleft)="moveByKey($event, task, -1)"
+              (keydown.arrowright)="moveByKey($event, task, 1)"
+              (move)="moveTask(task, $event)"
+              (edit)="openEditTaskDialog(task)"
+              (remove)="deleteTask(task)"
+            />
+          } @empty {
+            <p class="empty">
+              {{ activeFilterCount() > 0 ? 'No tasks match your filters.' : column.empty }}
+            </p>
+          }
+        </div>
+        <app-quick-add [column]="column.title" (add)="quickAdd($event, column.status)" />
+      </section>
+    }
+  </div>
 </div>

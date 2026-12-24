@@ -1,5 +1,14 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -8,6 +17,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Task, TaskPriority, TaskStatus } from '../../models/task.model';
 import { SortOption, TaskService } from '../../services/task.service';
+import { QuickAdd } from '../quick-add/quick-add';
 import { TaskCard } from '../task-card/task-card';
 import {
   TaskFormDialog,
@@ -32,6 +42,7 @@ interface Column {
     MatIconModule,
     MatInputModule,
     MatSelectModule,
+    QuickAdd,
     TaskCard,
   ],
   templateUrl: './tasks.html',
@@ -40,6 +51,12 @@ interface Column {
 export class Tasks {
   private taskService = inject(TaskService);
   private dialog = inject(MatDialog);
+  private announcer = inject(LiveAnnouncer);
+  private injector = inject(Injector);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** Fingers wait a moment before a drag starts, so a swipe still scrolls the page. */
+  protected readonly dragDelay = { touch: 200, mouse: 0 };
 
   protected readonly stats = this.taskService.taskStats;
   protected readonly filterPriority = this.taskService.filterPriority;
@@ -76,6 +93,38 @@ export class Tasks {
 
   moveTask(task: Task, status: TaskStatus): void {
     this.taskService.updateTaskStatus(task.id, status);
+    this.announcer.announce(`Moved ${task.title} to ${this.columnTitle(status)}.`);
+  }
+
+  /** Left and right arrows on a focused card move it one column over. */
+  moveByKey(event: Event, task: Task, step: 1 | -1): void {
+    // Arrow keys pressed on a button inside the card aren't meant for the card
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    const order = this.columns().map((column) => column.status);
+    const status = order[order.indexOf(task.status) + step];
+    if (!status) return;
+    this.moveTask(task, status);
+    // The card is drawn again in its new column, so put the focus back on it
+    afterNextRender(
+      () =>
+        this.host.nativeElement.querySelector<HTMLElement>(`[data-task-id="${task.id}"]`)?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  quickAdd(title: string, status: TaskStatus): void {
+    this.taskService.addTask({
+      title,
+      description: '',
+      priority: 'medium',
+      status,
+      dueDate: null,
+      tags: [],
+      subtasks: [],
+      comments: [],
+    });
+    this.announcer.announce(`Added ${title} to ${this.columnTitle(status)}.`);
   }
 
   deleteTask(task: Task): void {
@@ -120,6 +169,10 @@ export class Tasks {
 
   clearFilters(): void {
     this.taskService.clearFilters();
+  }
+
+  private columnTitle(status: TaskStatus): string {
+    return this.columns().find((column) => column.status === status)!.title;
   }
 
   private openDialog(data: TaskFormDialogData, save: (result: TaskFormResult) => void): void {

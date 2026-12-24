@@ -166,4 +166,44 @@ describe('Tasks', () => {
     await fixture.whenStable();
     expect(titles(0)).toContain('From the dialog');
   });
+
+  it('moves a focused card with the arrow keys and keeps the focus on it', async () => {
+    const card = () => el.querySelector<HTMLElement>('[data-task-id="task-3"]')!;
+    const press = async (target: HTMLElement, key: string) => {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await fixture.whenStable();
+    };
+    document.body.append(el);
+
+    await press(card(), 'ArrowRight');
+    expect(titles(2)).toContain('Implement task service');
+    expect(document.activeElement).toBe(card());
+
+    // Already in the last column
+    await press(card(), 'ArrowRight');
+    expect(titles(2)).toContain('Implement task service');
+
+    // Arrow keys on a button inside the card don't move it
+    await press(card().querySelector('button')!, 'ArrowLeft');
+    expect(titles(2)).toContain('Implement task service');
+  });
+
+  it('adds a card straight into a column, and nothing when the title is blank', async () => {
+    const addInto = async (title: string) => {
+      clickButton('Add card to In progress');
+      await fixture.whenStable();
+      const input = el.querySelector<HTMLInputElement>('app-quick-add input')!;
+      input.value = title;
+      input.dispatchEvent(new Event('input'));
+      el.querySelector<HTMLButtonElement>('app-quick-add .submit')!.click();
+      await fixture.whenStable();
+    };
+
+    await addInto('   ');
+    expect(service.getAllTasks()).toHaveLength(8);
+
+    await addInto('Write the release notes');
+    expect(titles(1)).toContain('Write the release notes');
+    expect(el.querySelector('app-quick-add input')).toBeNull();
+  });
 });

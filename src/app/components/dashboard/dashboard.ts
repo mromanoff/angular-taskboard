@@ -104,8 +104,8 @@ export class Dashboard {
   // with the colors in styles.scss.
   private readonly chartColors = computed(() =>
     this.themeService.theme() === 'dark'
-      ? { text: '#a3b3ba', grid: '#35444b', created: '#8fa8b4', completed: '#5cc198' }
-      : { text: '#4b5f69', grid: '#c9d3d7', created: '#5a7480', completed: '#23795a' },
+      ? { text: '#a3a3a3', grid: '#303030', created: '#38bdf8', completed: '#34d399' }
+      : { text: '#636363', grid: '#e2e2e2', created: '#0284c7', completed: '#047857' },
   );
 
   private chartOptions(showLegend: boolean): ChartConfiguration<'bar'>['options'] {
@@ -113,7 +113,7 @@ export class Dashboard {
     return {
       responsive: true,
       maintainAspectRatio: false,
-      font: { family: "'Hanken Grotesk', system-ui, sans-serif", size: 13 },
+      font: { family: "'Geist', system-ui, sans-serif", size: 13 },
       plugins: {
         legend: {
           display: showLegend,

@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+input {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  // Anything smaller makes iPhones zoom in when the field is focused
+  font-size: 1rem;
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -1px;
+  }
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--muted);
+    color: var(--ink);
+  }
+
+  &.submit {
+    background: var(--ink);
+    color: var(--surface);
+  }
+}
+
+mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}

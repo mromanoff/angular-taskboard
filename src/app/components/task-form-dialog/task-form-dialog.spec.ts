@@ -45,7 +45,8 @@ describe('TaskFormDialog', () => {
 
     await submit();
     expect(el.textContent).toContain('Enter a title');
-    expect(el.textContent).toContain('Enter a description');
+    // A card added from a column has no description, so it has to stay optional
+    expect(el.textContent).not.toContain('Enter a description');
     expect(close).not.toHaveBeenCalled();
 
     await type('input[matInput]', 'ab');

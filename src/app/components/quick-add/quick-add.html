@@ -1,0 +1,18 @@
+@if (open()) {
+  <form [formRoot]="quickForm" (keydown.escape)="hide()">
+    <input
+      #titleInput
+      type="text"
+      placeholder="Card title"
+      [attr.aria-label]="'New card in ' + column()"
+      [formField]="quickForm.title"
+    />
+    <button class="submit" type="submit">Add</button>
+    <button type="button" (click)="hide()">Cancel</button>
+  </form>
+} @else {
+  <button #openButton type="button" [attr.aria-label]="'Add card to ' + column()" (click)="show()">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    Add card
+  </button>
+}
