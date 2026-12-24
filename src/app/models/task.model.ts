@@ -29,3 +29,10 @@ export interface Task {
   subtasks?: Subtask[];
   comments?: Comment[];
 }
+
+/** A task is overdue from the day after its due date, so one due today is still on time. */
+export function isOverdue(task: Task, now = new Date()): boolean {
+  if (!task.dueDate || task.status === 'done') return false;
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return new Date(task.dueDate) < startOfToday;
+}

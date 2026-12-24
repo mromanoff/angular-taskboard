@@ -1,250 +1,151 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { BaseChartDirective, provideCharts } from 'ng2-charts';
+import { RouterLink } from '@angular/router';
 import {
-  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
   ChartConfiguration,
   ChartData,
-  Filler,
   Legend,
   LinearScale,
-  LineController,
-  LineElement,
-  PieController,
-  PointElement,
   Tooltip,
 } from 'chart.js';
+import { BaseChartDirective, provideCharts } from 'ng2-charts';
+import { isOverdue, Task, TaskPriority } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
 import { ThemeService } from '../../services/theme.service';
 
+const DAYS_SHOWN = 7;
+const DUE_NEXT_LIMIT = 5;
+
 @Component({
   selector: 'app-dashboard',
-  imports: [MatCardModule, MatIconModule, BaseChartDirective],
+  imports: [BaseChartDirective, DatePipe, RouterLink],
   // Provided here rather than in app.config so Chart.js stays in this lazy chunk
   providers: [
     provideCharts({
-      registerables: [
-        ArcElement,
-        BarController,
-        BarElement,
-        CategoryScale,
-        Filler,
-        Legend,
-        LinearScale,
-        LineController,
-        LineElement,
-        PieController,
-        PointElement,
-        Tooltip,
-      ],
+      registerables: [BarController, BarElement, CategoryScale, Legend, LinearScale, Tooltip],
     }),
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
-  private taskService = inject(TaskService);
-  private themeService = inject(ThemeService);
+  private readonly taskService = inject(TaskService);
+  private readonly themeService = inject(ThemeService);
 
-  // Chart.js draws on a canvas, so it can't pick these up from CSS
-  private readonly chartColors = computed(() =>
-    this.themeService.theme() === 'dark'
-      ? { text: '#e0e0e0', grid: 'rgba(255, 255, 255, 0.12)' }
-      : { text: '#424242', grid: 'rgba(0, 0, 0, 0.1)' },
+  readonly stats = this.taskService.taskStats;
+
+  readonly progress = computed(() => {
+    const { todo, inProgress, done } = this.stats();
+    return [
+      { status: 'done', label: 'Done', count: done },
+      { status: 'in-progress', label: 'In progress', count: inProgress },
+      { status: 'todo', label: 'To do', count: todo },
+    ];
+  });
+
+  readonly completionRate = computed(() => {
+    const { total, done } = this.stats();
+    return total === 0 ? 0 : Math.round((done / total) * 100);
+  });
+
+  /** Open tasks with a due date, the most urgent first. */
+  readonly dueNext = computed(() =>
+    this.taskService
+      .tasks()
+      .filter((task) => task.status !== 'done' && task.dueDate)
+      .sort((a, b) => new Date(a.dueDate!).getTime() - new Date(b.dueDate!).getTime())
+      .slice(0, DUE_NEXT_LIMIT)
+      .map((task) => ({ ...task, overdue: isOverdue(task) })),
   );
 
-  // Statistics
-  readonly stats = this.taskService.taskStats;
-  readonly completionRate = computed(() => {
-    const total = this.stats().total;
-    if (total === 0) return 0;
-    return Math.round((this.stats().done / total) * 100);
-  });
-
-  // Pie Chart - Task Status Distribution
-  public readonly pieChartType = 'pie' as const;
-  public pieChartData = computed<ChartData<'pie'>>(() => {
-    const stats = this.stats();
-    return {
-      labels: ['To Do', 'In Progress', 'Done'],
-      datasets: [
-        {
-          data: [stats.todo, stats.inProgress, stats.done],
-          backgroundColor: ['#3B82F6', '#F59E0B', '#10B981'],
-          hoverBackgroundColor: ['#2563EB', '#D97706', '#059669'],
-        },
-      ],
-    };
-  });
-
-  public pieChartOptions = computed<ChartConfiguration<'pie'>['options']>(() => ({
-    responsive: true,
-    maintainAspectRatio: true,
-    plugins: {
-      legend: {
-        labels: { color: this.chartColors().text },
-        display: true,
-        position: 'bottom',
-      },
-      tooltip: {
-        callbacks: {
-          label: (context) => {
-            const label = context.label || '';
-            const value = context.parsed || 0;
-            const total = (context.dataset.data as number[]).reduce((a, b) => a + b, 0);
-            const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
-            return `${label}: ${value} (${percentage}%)`;
-          },
-        },
-      },
-    },
-  }));
-
-  // Bar Chart - Task Priority Distribution
-  public readonly barChartType = 'bar' as const;
-  public barChartData = computed<ChartData<'bar'>>(() => {
+  readonly activityData = computed<ChartData<'bar'>>(() => {
+    const days = lastDays(DAYS_SHOWN);
     const tasks = this.taskService.tasks();
-    const highCount = tasks.filter((t) => t.priority === 'high').length;
-    const mediumCount = tasks.filter((t) => t.priority === 'medium').length;
-    const lowCount = tasks.filter((t) => t.priority === 'low').length;
-
+    const colors = this.chartColors();
     return {
-      labels: ['High Priority', 'Medium Priority', 'Low Priority'],
+      labels: days.map((day) => `${day.getMonth() + 1}/${day.getDate()}`),
       datasets: [
         {
-          label: 'Tasks',
-          data: [highCount, mediumCount, lowCount],
-          backgroundColor: ['#EF4444', '#EC4899', '#3B82F6'],
-          hoverBackgroundColor: ['#DC2626', '#DB2777', '#2563EB'],
+          label: 'Created',
+          data: countByDay(days, tasks, (task) => task.createdAt),
+          backgroundColor: colors.created,
+        },
+        {
+          label: 'Completed',
+          data: countByDay(days, tasks, (task) => task.completedAt),
+          backgroundColor: colors.completed,
         },
       ],
     };
   });
 
-  public barChartOptions = computed<ChartConfiguration<'bar'>['options']>(() => ({
-    responsive: true,
-    maintainAspectRatio: true,
-    plugins: {
-      legend: {
-        display: false,
-      },
-    },
-    scales: {
-      x: {
-        ticks: { color: this.chartColors().text },
-        grid: { color: this.chartColors().grid },
-      },
-      y: {
-        beginAtZero: true,
-        grid: { color: this.chartColors().grid },
-        ticks: {
-          color: this.chartColors().text,
-          stepSize: 1,
-        },
-      },
-    },
-  }));
-
-  // Line Chart - Task Completion Trends (Last 7 Days)
-  public readonly lineChartType = 'line' as const;
-  public lineChartData = computed<ChartData<'line'>>(() => {
-    const tasks = this.taskService.tasks();
-    const last7Days = this.getLast7Days();
-    const createdCounts = new Array(7).fill(0);
-    const completedCounts = new Array(7).fill(0);
-
-    tasks.forEach((task) => {
-      // Count tasks created in the last 7 days
-      const createdDate = new Date(task.createdAt);
-      const createdDayIndex = last7Days.findIndex((date) => this.isSameDay(date, createdDate));
-      if (createdDayIndex !== -1) {
-        createdCounts[createdDayIndex]++;
-      }
-
-      if (task.completedAt) {
-        const completedDate = new Date(task.completedAt);
-        const completedDayIndex = last7Days.findIndex((date) =>
-          this.isSameDay(date, completedDate),
-        );
-        if (completedDayIndex !== -1) {
-          completedCounts[completedDayIndex]++;
-        }
-      }
-    });
-
+  readonly priorityData = computed<ChartData<'bar'>>(() => {
+    const open = this.taskService.tasks().filter((task) => task.status !== 'done');
+    const count = (priority: TaskPriority) => open.filter((t) => t.priority === priority).length;
     return {
-      labels: last7Days.map((date) => this.formatDate(date)),
+      labels: ['High', 'Medium', 'Low'],
       datasets: [
         {
-          label: 'Tasks Created',
-          data: createdCounts,
-          borderColor: '#3B82F6',
-          backgroundColor: 'rgba(59, 130, 246, 0.1)',
-          fill: true,
-          tension: 0.4,
-        },
-        {
-          label: 'Tasks Completed',
-          data: completedCounts,
-          borderColor: '#10B981',
-          backgroundColor: 'rgba(16, 185, 129, 0.1)',
-          fill: true,
-          tension: 0.4,
+          label: 'Open tasks',
+          data: [count('high'), count('medium'), count('low')],
+          backgroundColor: this.chartColors().created,
         },
       ],
     };
   });
 
-  public lineChartOptions = computed<ChartConfiguration<'line'>['options']>(() => ({
-    responsive: true,
-    maintainAspectRatio: true,
-    plugins: {
-      legend: {
-        labels: { color: this.chartColors().text },
-        display: true,
-        position: 'bottom',
-      },
-    },
-    scales: {
-      x: {
-        ticks: { color: this.chartColors().text },
-        grid: { color: this.chartColors().grid },
-      },
-      y: {
-        beginAtZero: true,
-        grid: { color: this.chartColors().grid },
-        ticks: {
-          color: this.chartColors().text,
-          stepSize: 1,
+  readonly activityOptions = computed(() => this.chartOptions(true));
+  readonly priorityOptions = computed(() => this.chartOptions(false));
+
+  // Chart.js draws on a canvas, so it can't pick these up from CSS. Keep them in step
+  // with the colors in styles.scss.
+  private readonly chartColors = computed(() =>
+    this.themeService.theme() === 'dark'
+      ? { text: '#a3b3ba', grid: '#35444b', created: '#8fa8b4', completed: '#5cc198' }
+      : { text: '#4b5f69', grid: '#c9d3d7', created: '#5a7480', completed: '#23795a' },
+  );
+
+  private chartOptions(showLegend: boolean): ChartConfiguration<'bar'>['options'] {
+    const { text, grid } = this.chartColors();
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      font: { family: "'Hanken Grotesk', system-ui, sans-serif", size: 13 },
+      plugins: {
+        legend: {
+          display: showLegend,
+          position: 'bottom',
+          labels: { color: text, boxWidth: 12, boxHeight: 12 },
         },
       },
-    },
-  }));
-
-  private getLast7Days(): Date[] {
-    const dates: Date[] = [];
-    const today = new Date();
-    for (let i = 6; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      dates.push(date);
-    }
-    return dates;
+      scales: {
+        x: { ticks: { color: text }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { color: text, precision: 0 }, grid: { color: grid } },
+      },
+    };
   }
+}
 
-  private isSameDay(date1: Date, date2: Date): boolean {
-    return (
-      date1.getFullYear() === date2.getFullYear() &&
-      date1.getMonth() === date2.getMonth() &&
-      date1.getDate() === date2.getDate()
-    );
-  }
+/** Midnight of each of the last `count` days, oldest first, ending today. */
+function lastDays(count: number): Date[] {
+  const now = new Date();
+  return Array.from(
+    { length: count },
+    (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - (count - 1 - i)),
+  );
+}
 
-  private formatDate(date: Date): string {
-    return `${date.getMonth() + 1}/${date.getDate()}`;
-  }
+function countByDay(
+  days: Date[],
+  tasks: Task[],
+  dateOf: (task: Task) => Date | null | undefined,
+): number[] {
+  const keys = tasks.map((task) => {
+    const date = dateOf(task);
+    return date ? new Date(date).toDateString() : null;
+  });
+  return days.map((day) => keys.filter((key) => key === day.toDateString()).length);
 }

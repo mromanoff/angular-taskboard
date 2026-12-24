@@ -8,27 +8,44 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$violet-palette,
-        tertiary: mat.$rose-palette,
+        primary: mat.$cyan-palette,
+        tertiary: mat.$orange-palette,
       ),
-      typography: Roboto,
+      typography: 'Hanken Grotesk',
       density: 0,
     )
   );
+
+  // Material's cyan is neon in dark mode, so soften it
+  --mat-sys-primary: light-dark(#00696f, #7cc9ce);
+
+  // The board's own colors. Each status keeps its color on the board and the dashboard.
+  --wall: light-dark(#e6ecee, #11191d);
+  --lane: light-dark(#dae2e5, #182227);
+  --surface: light-dark(#ffffff, #212d33);
+  --line: light-dark(#c9d3d7, #35444b);
+  --ink: light-dark(#14252d, #e4ecee);
+  --ink-muted: light-dark(#4b5f69, #a3b3ba);
+  --todo: light-dark(#5a7480, #8fa8b4);
+  --in-progress: light-dark(#c06a00, #f0a43a);
+  --done: light-dark(#23795a, #5cc198);
+  --overdue: light-dark(#b8233a, #ff8c98);
 }
 
+// Overlays such as the task form are attached to body, so the theme class sits there
 body.dark-theme {
   color-scheme: dark;
-  background-color: #1a1a1a;
-  color: #e0e0e0;
 }
 
-html, body {
-  height: 100%;
+html,
+body {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  background: var(--wall);
+  color: var(--ink);
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }

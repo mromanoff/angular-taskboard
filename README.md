@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mromanoff/angular-taskboard/actions/workflows/ci.yml/badge.svg)](https://github.com/mromanoff/angular-taskboard/actions/workflows/ci.yml)
 
-A modern task management application built with Angular 22 and Material Design. Track your tasks with an intuitive drag-and-drop interface, organize by priority and status, and visualize your productivity with comprehensive analytics.
+A Kanban task board built with Angular 22: signals, Signal Forms, standalone components and Angular Material. Tasks are saved in the browser, so there is no backend to run.
 
 ![Task board](docs/screenshot-board.png)
 
@@ -10,12 +10,12 @@ A modern task management application built with Angular 22 and Material Design. 
 
 ## Features
 
-- **Kanban Board Interface**: Drag and drop tasks between To Do, In Progress, and Done columns
-- **Task Management**: Create, edit, and delete tasks with title, description, priority, and due dates
-- **Smart Filtering**: Filter tasks by priority, status, overdue status, or search by keywords
-- **Analytics Dashboard**: View task statistics and charts including completion rates and priority distribution
-- **Material Design**: Clean, modern UI with light/dark theme support
-- **Real-time Updates**: Instant UI updates using Angular signals for reactive state management
+- **Kanban board**: drag tasks between To do, In progress and Done, or use the button on each card
+- **Tasks with detail**: priority, due date, tags, subtasks and comments, with progress shown on the card
+- **Search, filter and sort**: by text, priority, status, tags or overdue
+- **Dashboard**: overall progress, what is due next, open tasks by priority, and a week of activity
+- **Light and dark themes**: follows the system setting and remembers your choice
+- **Works on phones and from the keyboard**
 
 ## Development Server
 
@@ -69,16 +69,17 @@ GitHub Actions runs lint, tests and a production build on every pull request.
 - **Angular Material**: Material Design components and theming
 - **Chart.js & ng2-charts**: Data visualization for analytics
 - **Angular CDK**: Drag-and-drop functionality
-- **RxJS**: Reactive programming for state management
+- **Signals and Signal Forms**: State management and the task form
 - **Vitest**: Modern, fast unit testing framework
 
 ## Project Structure
 
 ```
 src/app/
-├── components/       # UI components (tasks, dashboard, dialogs)
+├── components/      # UI components (board, card, task form, dashboard, layout)
 ├── services/        # Business logic (task service, theme service)
-└── models/          # TypeScript interfaces and types
+├── data/            # Sample tasks for a first visit
+└── models/          # Task types and the overdue rule
 ```
 
 ## Additional Resources
