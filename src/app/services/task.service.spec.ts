@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { TaskService } from './task.service';
-import { Task, TaskStatus, TaskPriority } from '../models/task.model';
+import { TaskStatus, TaskPriority } from '../models/task.model';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
 describe('TaskService', () => {
   let service: TaskService;
-  let mockLocalStorage: { [key: string]: string };
+  let mockLocalStorage: Record<string, string>;
 
   beforeEach(() => {
     // Mock localStorage

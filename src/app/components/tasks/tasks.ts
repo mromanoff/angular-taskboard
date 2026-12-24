@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,16 +9,18 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { FormsModule } from '@angular/forms';
-import { DragDropModule, CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { TaskService, SortOption } from '../../services/task.service';
 import { Task, TaskStatus, TaskPriority } from '../../models/task.model';
-import { TaskFormDialog, TaskFormDialogData, TaskFormResult } from '../task-form-dialog/task-form-dialog';
+import {
+  TaskFormDialog,
+  TaskFormDialogData,
+  TaskFormResult,
+} from '../task-form-dialog/task-form-dialog';
 
 @Component({
   selector: 'app-tasks',
   imports: [
-    CommonModule,
     MatCardModule,
     MatButtonModule,
     MatIconModule,
@@ -30,7 +31,6 @@ import { TaskFormDialog, TaskFormDialogData, TaskFormResult } from '../task-form
     MatFormFieldModule,
     MatInputModule,
     MatCheckboxModule,
-    FormsModule,
     DragDropModule,
   ],
   templateUrl: './tasks.html',
@@ -67,10 +67,14 @@ export class Tasks {
 
   getPriorityColor(priority: string): string {
     switch (priority) {
-      case 'high': return 'warn';
-      case 'medium': return 'accent';
-      case 'low': return 'primary';
-      default: return '';
+      case 'high':
+        return 'warn';
+      case 'medium':
+        return 'accent';
+      case 'low':
+        return 'primary';
+      default:
+        return '';
     }
   }
 
@@ -153,18 +157,7 @@ export class Tasks {
     this.taskService.setSearchQuery('');
   }
 
-  toggleTagFilter(tag: string): void {
-    const currentTags = this.filterTags();
-    if (currentTags.includes(tag)) {
-      // Remove tag from filter
-      this.taskService.setFilterTags(currentTags.filter(t => t !== tag));
-    } else {
-      // Add tag to filter
-      this.taskService.setFilterTags([...currentTags, tag]);
-    }
-  }
-
-  isTagSelected(tag: string): boolean {
-    return this.filterTags().includes(tag);
+  onTagFilterChange(tags: string[]): void {
+    this.taskService.setFilterTags(tags);
   }
 }

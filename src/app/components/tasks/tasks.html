@@ -12,9 +12,9 @@
       <span class="stat todo">To Do: {{ taskStats().todo }}</span>
       <span class="stat in-progress">In Progress: {{ taskStats().inProgress }}</span>
       <span class="stat done">Done: {{ taskStats().done }}</span>
-      <span class="stat overdue" *ngIf="taskStats().overdue > 0">
-        Overdue: {{ taskStats().overdue }}
-      </span>
+      @if (taskStats().overdue > 0) {
+        <span class="stat overdue">Overdue: {{ taskStats().overdue }}</span>
+      }
     </div>
   </div>
 
@@ -31,14 +31,11 @@
           [value]="searchQuery()"
           (input)="onSearchQueryChange($event)"
           placeholder="Search by title or description...">
-        <button
-          *ngIf="searchQuery()"
-          matSuffix
-          mat-icon-button
-          aria-label="Clear search"
-          (click)="clearSearch()">
-          <mat-icon>close</mat-icon>
-        </button>
+        @if (searchQuery()) {
+          <button matSuffix mat-icon-button aria-label="Clear search" (click)="clearSearch()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
       </mat-form-field>
     </div>
 
@@ -76,23 +73,19 @@
           <!-- Tag Filter -->
           @if (allTags().length > 0) {
             <div class="tag-filter">
-              <label class="tag-filter-label">
+              <span class="tag-filter-label" id="tag-filter-label">
                 <mat-icon>label</mat-icon>
                 Filter by Tags:
-              </label>
-              <div class="tag-chips">
+              </span>
+              <mat-chip-listbox
+                multiple
+                aria-labelledby="tag-filter-label"
+                [value]="filterTags()"
+                (change)="onTagFilterChange($event.value)">
                 @for (tag of allTags(); track tag) {
-                  <mat-chip
-                    [class.selected]="isTagSelected(tag)"
-                    (click)="toggleTagFilter(tag)"
-                    class="tag-chip">
-                    {{ tag }}
-                    @if (isTagSelected(tag)) {
-                      <mat-icon>check</mat-icon>
-                    }
-                  </mat-chip>
+                  <mat-chip-option [value]="tag">{{ tag }}</mat-chip-option>
                 }
-              </div>
+              </mat-chip-listbox>
               @if (filterTags().length > 0) {
                 <span class="active-filters-count">{{ filterTags().length }} tag(s) selected</span>
               }
@@ -159,21 +152,24 @@
               <button
                 mat-icon-button
                 (click)="openEditTaskDialog(task)"
-                matTooltip="Edit">
+                matTooltip="Edit"
+                [attr.aria-label]="'Edit: ' + task.title">
                 <mat-icon>edit</mat-icon>
               </button>
               <button
                 mat-icon-button
                 color="primary"
                 (click)="updateTaskStatus(task.id, 'in-progress')"
-                matTooltip="Start Task">
+                matTooltip="Start Task"
+                [attr.aria-label]="'Start Task: ' + task.title">
                 <mat-icon>play_arrow</mat-icon>
               </button>
               <button
                 mat-icon-button
                 color="warn"
                 (click)="deleteTask(task.id)"
-                matTooltip="Delete">
+                matTooltip="Delete"
+                [attr.aria-label]="'Delete: ' + task.title">
                 <mat-icon>delete</mat-icon>
               </button>
             </mat-card-actions>
@@ -223,27 +219,31 @@
               <button
                 mat-icon-button
                 (click)="openEditTaskDialog(task)"
-                matTooltip="Edit">
+                matTooltip="Edit"
+                [attr.aria-label]="'Edit: ' + task.title">
                 <mat-icon>edit</mat-icon>
               </button>
               <button
                 mat-icon-button
                 (click)="updateTaskStatus(task.id, 'todo')"
-                matTooltip="Move to To Do">
+                matTooltip="Move to To Do"
+                [attr.aria-label]="'Move to To Do: ' + task.title">
                 <mat-icon>arrow_back</mat-icon>
               </button>
               <button
                 mat-icon-button
                 color="primary"
                 (click)="updateTaskStatus(task.id, 'done')"
-                matTooltip="Complete">
+                matTooltip="Complete"
+                [attr.aria-label]="'Complete: ' + task.title">
                 <mat-icon>check</mat-icon>
               </button>
               <button
                 mat-icon-button
                 color="warn"
                 (click)="deleteTask(task.id)"
-                matTooltip="Delete">
+                matTooltip="Delete"
+                [attr.aria-label]="'Delete: ' + task.title">
                 <mat-icon>delete</mat-icon>
               </button>
             </mat-card-actions>
@@ -293,20 +293,23 @@
               <button
                 mat-icon-button
                 (click)="openEditTaskDialog(task)"
-                matTooltip="Edit">
+                matTooltip="Edit"
+                [attr.aria-label]="'Edit: ' + task.title">
                 <mat-icon>edit</mat-icon>
               </button>
               <button
                 mat-icon-button
                 (click)="updateTaskStatus(task.id, 'in-progress')"
-                matTooltip="Reopen">
+                matTooltip="Reopen"
+                [attr.aria-label]="'Reopen: ' + task.title">
                 <mat-icon>replay</mat-icon>
               </button>
               <button
                 mat-icon-button
                 color="warn"
                 (click)="deleteTask(task.id)"
-                matTooltip="Delete">
+                matTooltip="Delete"
+                [attr.aria-label]="'Delete: ' + task.title">
                 <mat-icon>delete</mat-icon>
               </button>
             </mat-card-actions>

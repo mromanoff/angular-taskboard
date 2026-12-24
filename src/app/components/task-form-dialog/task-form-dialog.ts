@@ -1,6 +1,12 @@
-import { Component, inject, Inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { TitleCasePipe } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  FormControl,
+} from '@angular/forms';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -35,7 +41,7 @@ export interface TaskFormResult {
 @Component({
   selector: 'app-task-form-dialog',
   imports: [
-    CommonModule,
+    TitleCasePipe,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -55,6 +61,7 @@ export interface TaskFormResult {
 export class TaskFormDialog {
   private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<TaskFormDialog>);
+  readonly data = inject<TaskFormDialogData>(MAT_DIALOG_DATA);
 
   taskForm: FormGroup;
   isEditMode: boolean;
@@ -74,7 +81,8 @@ export class TaskFormDialog {
   comments = signal<Comment[]>([]);
   newCommentControl = new FormControl('');
 
-  constructor(@Inject(MAT_DIALOG_DATA) public data: TaskFormDialogData) {
+  constructor() {
+    const data = this.data;
     this.isEditMode = data.mode === 'edit';
 
     this.taskForm = this.fb.group({
@@ -105,13 +113,13 @@ export class TaskFormDialog {
   addTag(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();
     if (value) {
-      this.tags.update(tags => [...tags, value]);
+      this.tags.update((tags) => [...tags, value]);
     }
     event.chipInput!.clear();
   }
 
   removeTag(tag: string): void {
-    this.tags.update(tags => tags.filter(t => t !== tag));
+    this.tags.update((tags) => tags.filter((t) => t !== tag));
   }
 
   // Subtask management
@@ -122,21 +130,21 @@ export class TaskFormDialog {
         id: `subtask-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         title,
         completed: false,
-        createdAt: new Date()
+        createdAt: new Date(),
       };
-      this.subtasks.update(subtasks => [...subtasks, newSubtask]);
+      this.subtasks.update((subtasks) => [...subtasks, newSubtask]);
       this.newSubtaskControl.reset();
     }
   }
 
   toggleSubtask(subtask: Subtask): void {
-    this.subtasks.update(subtasks =>
-      subtasks.map(s => s.id === subtask.id ? { ...s, completed: !s.completed } : s)
+    this.subtasks.update((subtasks) =>
+      subtasks.map((s) => (s.id === subtask.id ? { ...s, completed: !s.completed } : s)),
     );
   }
 
   deleteSubtask(subtaskId: string): void {
-    this.subtasks.update(subtasks => subtasks.filter(s => s.id !== subtaskId));
+    this.subtasks.update((subtasks) => subtasks.filter((s) => s.id !== subtaskId));
   }
 
   // Comment management
@@ -147,15 +155,15 @@ export class TaskFormDialog {
         id: `comment-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         text,
         author: 'User',
-        createdAt: new Date()
+        createdAt: new Date(),
       };
-      this.comments.update(comments => [...comments, newComment]);
+      this.comments.update((comments) => [...comments, newComment]);
       this.newCommentControl.reset();
     }
   }
 
   deleteComment(commentId: string): void {
-    this.comments.update(comments => comments.filter(c => c.id !== commentId));
+    this.comments.update((comments) => comments.filter((c) => c.id !== commentId));
   }
 
   formatDate(date: Date): string {
@@ -165,7 +173,7 @@ export class TaskFormDialog {
   getSubtaskProgress(): number {
     const total = this.subtasks().length;
     if (total === 0) return 0;
-    const completed = this.subtasks().filter(s => s.completed).length;
+    const completed = this.subtasks().filter((s) => s.completed).length;
     return Math.round((completed / total) * 100);
   }
 
@@ -176,7 +184,7 @@ export class TaskFormDialog {
         ...formValue,
         tags: this.tags(),
         subtasks: this.subtasks(),
-        comments: this.comments()
+        comments: this.comments(),
       };
       this.dialogRef.close(result);
     }

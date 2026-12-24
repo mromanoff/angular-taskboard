@@ -284,7 +284,7 @@ export class TaskService {
   }
 
   // Comment management
-  addComment(taskId: string, text: string, author: string = 'User'): Comment | undefined {
+  addComment(taskId: string, text: string, author = 'User'): Comment | undefined {
     const task = this.getTaskById(taskId);
     if (!task) return undefined;
 
