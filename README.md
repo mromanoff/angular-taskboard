@@ -13,7 +13,7 @@ A Kanban task board built with Angular 22: signals, Signal Forms, standalone com
 - **Kanban board**: drag tasks between To do, In progress and Done, or use the button on each card
 - **Tasks with detail**: priority, due date, tags, subtasks and comments, with progress shown on the card
 - **Search, filter and sort**: by text, priority, status, tags or overdue
-- **Dashboard**: overall progress, what is due next, open tasks by priority, and a week of activity
+- **Dashboard**: overall progress, what is due next, open tasks by priority, and an activity chart by week, month or year
 - **Light and dark themes**: follows the system setting and remembers your choice
 - **Works on phones and from the keyboard**
 
@@ -67,7 +67,6 @@ GitHub Actions runs lint, tests and a production build on every pull request.
 
 - **Angular 22**: Latest Angular framework with standalone components
 - **Angular Material**: Material Design components and theming
-- **Chart.js & ng2-charts**: Data visualization for analytics
 - **Angular CDK**: Drag-and-drop functionality
 - **Signals and Signal Forms**: State management and the task form
 - **Vitest**: Modern, fast unit testing framework
@@ -76,7 +75,7 @@ GitHub Actions runs lint, tests and a production build on every pull request.
 
 ```
 src/app/
-├── components/      # UI components (board, card, task form, dashboard, layout)
+├── components/      # UI components (board, card, task form, dashboard, chart, layout)
 ├── services/        # Business logic (task service, theme service)
 ├── data/            # Sample tasks for a first visit
 └── models/          # Task types and the overdue rule

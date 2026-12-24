@@ -1,4 +1,8 @@
+@use '@angular/cdk';
 @use '@angular/material' as mat;
+
+// Otherwise only there once a Material component that needs it has loaded
+@include cdk.a11y-visually-hidden();
 
 // One set of Material design tokens. Colors come out as light-dark(), so the
 // `color-scheme` set below decides which theme every component uses.

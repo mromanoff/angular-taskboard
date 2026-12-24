@@ -1,0 +1,178 @@
+<header>
+  <h2>{{ heading() }}</h2>
+  <div
+    class="tabs"
+    role="tablist"
+    [attr.aria-label]="heading() + ' period'"
+    [style.--selected]="selectedIndex()"
+  >
+    @for (item of periods(); track item.id; let i = $index) {
+      <button
+        #tab
+        type="button"
+        role="tab"
+        [id]="id + '-' + item.id"
+        [attr.aria-selected]="i === selectedIndex()"
+        [attr.aria-controls]="id + '-panel'"
+        [tabIndex]="i === selectedIndex() ? 0 : -1"
+        (click)="selectedIndex.set(i)"
+        (keydown)="onTabKey($event)"
+      >
+        {{ item.label }}
+      </button>
+    }
+  </div>
+</header>
+
+<div role="tabpanel" [id]="id + '-panel'" [attr.aria-labelledby]="id + '-' + period().id">
+  <p class="headline">
+    <strong>{{ period().value }}</strong>
+    <span>{{ period().caption }}</span>
+    <span class="change" [class.up]="period().change > 0" [class.down]="period().change < 0">
+      @if (period().change !== 0) {
+        <mat-icon aria-hidden="true">{{
+          period().change > 0 ? 'north_east' : 'south_east'
+        }}</mat-icon>
+        {{ period().change > 0 ? '+' : '' }}{{ period().change }}
+      } @else {
+        No change
+      }
+      <span>{{ period().changeLabel }}</span>
+    </span>
+  </p>
+
+  <div class="tools">
+    <ul class="legend">
+      @for (series of period().series; track series.label) {
+        <li [style.--series]="series.color">{{ series.label }}</li>
+      }
+    </ul>
+    <div class="types" role="group" aria-label="Chart type">
+      @for (option of chartTypes; track option.type) {
+        <button
+          type="button"
+          [attr.aria-label]="option.label"
+          [attr.aria-pressed]="option.type === chartType()"
+          [title]="option.label"
+          (click)="chartType.set(option.type)"
+        >
+          <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="chart">
+    <div class="ticks" aria-hidden="true">
+      @for (tick of ticks(); track tick) {
+        <span [style.top.%]="y(tick)">{{ tick }}</span>
+      }
+    </div>
+
+    <div
+      class="plot"
+      role="group"
+      tabindex="0"
+      [attr.aria-label]="heading() + ' chart'"
+      [attr.aria-describedby]="id + '-hint'"
+      (pointermove)="onPointer($event)"
+      (pointerdown)="onPointer($event)"
+      (pointerleave)="onPointerLeave($event)"
+      (focus)="activeIndex.set(activeIndex() ?? period().points.length - 1)"
+      (blur)="activeIndex.set(null)"
+      (keydown)="onPlotKey($event)"
+    >
+      @for (tick of ticks(); track tick) {
+        <div class="gridline" [style.top.%]="y(tick)"></div>
+      }
+
+      @for (key of [plotKey()]; track key) {
+        @if (chartType() === 'bars') {
+          <div class="bars">
+            @for (point of period().points; track $index; let i = $index) {
+              <div [class.active]="i === activeIndex()" [style.--index]="i">
+                @for (plot of plots(); track plot.label) {
+                  <span
+                    [style.--series]="plot.color"
+                    [style.height.%]="100 - plot.points[i].y"
+                  ></span>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="lines">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              @for (plot of plots(); track plot.label; let i = $index) {
+                <g [style.--series]="plot.color">
+                  @if (chartType() === 'area') {
+                    <defs>
+                      <linearGradient [id]="id + '-fill-' + i" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="currentColor" stop-opacity="0.32" />
+                        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      class="area"
+                      [attr.d]="plot.area"
+                      [attr.fill]="'url(#' + id + '-fill-' + i + ')'"
+                    />
+                  }
+                  <path class="line" [attr.d]="plot.line" />
+                </g>
+              }
+            </svg>
+            @for (plot of plots(); track plot.label) {
+              @for (point of plot.points; track $index) {
+                <span
+                  class="dot"
+                  [class.active]="$index === activeIndex()"
+                  [style.--series]="plot.color"
+                  [style.left.%]="point.x"
+                  [style.top.%]="point.y"
+                ></span>
+              }
+            }
+          </div>
+        }
+      }
+
+      @if (active(); as active) {
+        @if (chartType() !== 'bars') {
+          <div class="cursor" [style.left.%]="active.x"></div>
+        }
+        <div class="tooltip" [class]="active.align" [style.left.%]="active.x" aria-hidden="true">
+          <strong>{{ active.name }}</strong>
+          @for (item of active.values; track item.label) {
+            <div [style.--series]="item.color">
+              <span>{{ item.label }}</span>{{ item.value }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="labels" [class.many]="labels().length > 7" aria-hidden="true">
+      @for (label of labels(); track $index) {
+        <span
+          [class.start]="label.x === 0"
+          [class.end]="label.x === 100"
+          [style.left.%]="label.x"
+          >{{ label.text }}</span
+        >
+      }
+    </div>
+  </div>
+
+  <p class="cdk-visually-hidden" [id]="id + '-hint'">
+    Use the left and right arrow keys to read each point.
+  </p>
+  <p class="cdk-visually-hidden" aria-live="polite">
+    @if (active(); as active) {
+      {{ active.name }}:
+      @for (item of active.values; track item.label) {
+        {{ item.value }} {{ item.label }}{{ $last ? '.' : ',' }}
+      }
+    }
+  </p>
+</div>

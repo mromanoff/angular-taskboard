@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { Task } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
-import { ThemeService } from '../../services/theme.service';
 import { Dashboard } from './dashboard';
 
 describe('Dashboard', () => {
@@ -29,8 +28,6 @@ describe('Dashboard', () => {
 
   beforeEach(async () => {
     localStorage.clear();
-    // jsdom has no canvas. Chart.js logs that and skips drawing, which is fine here.
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     service = TestBed.inject(TaskService);
     fixture = TestBed.createComponent(Dashboard);
@@ -60,7 +57,7 @@ describe('Dashboard', () => {
     await fixture.whenStable();
     expect(dashboard.completionRate()).toBe(0);
     expect(el.querySelector('a')?.textContent).toBe('Add your first task');
-    expect(el.querySelector('canvas')).toBeNull();
+    expect(el.querySelector('app-stats-chart')).toBeNull();
   });
 
   it('lists open tasks by due date and flags the overdue ones', () => {
@@ -78,28 +75,17 @@ describe('Dashboard', () => {
     ]);
   });
 
-  it('charts tasks on the days they were created and completed', () => {
-    // From the sample data: completed four and two days ago
-    const [created, completed] = dashboard.activityData().datasets;
-    expect(created.data).toEqual([1, 1, 2, 1, 1, 1, 1]);
-    expect(completed.data).toEqual([0, 0, 1, 0, 1, 0, 0]);
-    expect(dashboard.activityData().labels).toHaveLength(7);
-  });
-
-  it('updates the activity chart when a task is completed', () => {
+  it('updates the activity chart when a task is completed', async () => {
+    const headline = () => el.querySelector('app-stats-chart .headline strong')?.textContent;
+    expect(headline()).toBe('2');
     service.updateTaskStatus('task-3', 'done');
-    expect(dashboard.activityData().datasets[1].data.at(-1)).toBe(1);
+    await fixture.whenStable();
+    expect(headline()).toBe('3');
+    expect(dashboard.activity()[0].series[1].values.at(-1)).toBe(1);
   });
 
   it('counts only open tasks by priority', () => {
-    expect(dashboard.priorityData().datasets[0].data).toEqual([1, 3, 2]);
-  });
-
-  it('recolors the charts when the theme changes', () => {
-    const theme = TestBed.inject(ThemeService);
-    theme.setTheme('light');
-    const light = dashboard.activityData().datasets[1].backgroundColor;
-    theme.setTheme('dark');
-    expect(dashboard.activityData().datasets[1].backgroundColor).not.toBe(light);
+    expect(dashboard.openByPriority().map((row) => row.count)).toEqual([1, 3, 2]);
+    expect(dashboard.openByPriority()[1].share).toBe(50);
   });
 });
