@@ -1,0 +1,29 @@
+# Angular Taskboard
+
+Kanban board in Angular 22 with Angular Material. No backend: tasks are saved in localStorage.
+
+## Commands
+
+- `npm start`: dev server on http://localhost:4200
+- `npm run lint`
+- `npm test -- --watch=false`: plain `npm test` stays open and watches
+- `npm run build`
+- `npm run format`: Prettier on `src`
+
+CI runs lint, tests and build on every pull request. Run all three before opening one.
+
+## Conventions
+
+- Standalone components with `inject()`, `input()` and `output()`. No NgModules or decorator inputs.
+- State lives in signals. Services keep the writable signal private and expose it with `asReadonly()`; use `computed()` for anything derived.
+- Forms use Signal Forms (`@angular/forms/signals`), not reactive forms.
+- Pages are lazy-loaded with `loadComponent` in `app.routes.ts`.
+- Each component has its own folder with `.ts`, `.html` and `.scss` files. File and class names have no `Component` suffix (`task-card.ts`, `TaskCard`).
+- Tests are `.spec.ts` files beside the code, run by Vitest.
+
+## Things to know
+
+- Colors are CSS variables in `src/styles.scss`, written with `light-dark()`. Use those instead of fixed colors, and check both themes.
+- Dates loaded from localStorage are strings, even though `Task` types them as `Date`. Wrap them in `new Date()` before use.
+- `completedAt` is set only by `TaskService` when a task's status changes.
+- Merging to `main` deploys to production on Vercel.
