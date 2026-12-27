@@ -21,28 +21,34 @@ html {
     )
   );
 
-  // The board's own colors, after Web3Bento by Vasnev.art on 21st.dev
-  // (https://21st.dev/@romanvasnev/components/web3-bento): neutral surfaces, so only
-  // the accent, status and priority carry color. The light theme needs darker versions,
-  // because the lime and lilac are too pale for lines and text on white.
-  // Each status keeps its color on the board and the dashboard.
-  --wall: light-dark(#f6f6f4, #0a0a0a);
-  --surface: light-dark(#ffffff, #171717);
-  --lane: light-dark(#ffffff, #171717);
-  --card: light-dark(#f6f6f4, #202020);
-  --muted: light-dark(#ecece8, #2a2a2a);
-  --line: light-dark(#e3e3df, #2e2e2e);
-  --ink: light-dark(#171717, #fafafa);
-  --ink-muted: light-dark(#5e5e5e, #a3a3a3);
-  --accent: #b4f24e;
-  --on-accent: #122505;
-  --todo: light-dark(#5f6276, #b2b5d1);
+  // The board's own colors. The dark ones follow Web3Bento by Vasnev.art on 21st.dev
+  // (https://21st.dev/@romanvasnev/components/web3-bento), the light ones Fernly by codeandchill
+  // (https://21st.dev/@codeandchill/components/fernly-project-dashboard). Lime is too pale for
+  // white, so the light theme has a deep green in its place. Each status keeps its color on
+  // the board and the dashboard, and the accent is the color of what is done.
+  --wall: light-dark(#e6ebe7, #0a0a0a);
+  --surface: light-dark(#fdfefc, #171717);
+  --lane: light-dark(#f4f7f4, #171717);
+  --card: light-dark(#ffffff, #202020);
+  --card-line: light-dark(#dbe3dd, transparent);
+  --muted: light-dark(#e9efea, #2a2a2a);
+  --line: light-dark(#dbe3dd, #2e2e2e);
+  --ink: light-dark(#131a15, #fafafa);
+  --ink-muted: light-dark(#56615a, #a3a3a3);
+  --accent: light-dark(#1d7347, #b4f24e);
+  --on-accent: light-dark(#f2f8f4, #122505);
+  --todo: light-dark(#66736b, #b2b5d1);
   --in-progress: light-dark(#7b4cc4, #b699eb);
-  --done: light-dark(#417302, #b4f24e);
-  --high: light-dark(#be123c, #fb7185);
-  --medium: light-dark(#a14a07, #fcb17e);
-  --low: light-dark(#5f6276, #9a9db3);
+  --done: var(--accent);
+  --high: light-dark(#b92f3a, #fb7185);
+  --medium: light-dark(#97590a, #fcb17e);
+  --low: light-dark(#56615a, #9a9db3);
   --overdue: var(--high);
+
+  // Lifts white cards off the page. The dark theme has no shadows.
+  --shadow:
+    0 1px 2px light-dark(rgb(13 53 33 / 0.05), transparent),
+    0 6px 16px -10px light-dark(rgb(13 53 33 / 0.2), transparent);
 
   // Corners: big cards and board columns, cards inside them, form fields, and
   // everything that is a single line high (buttons, tags, filters)

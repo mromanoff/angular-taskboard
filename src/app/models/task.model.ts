@@ -36,6 +36,15 @@ export interface Task {
 /** A task is overdue from the day after its due date, so one due today is still on time. */
 export function isOverdue(task: Task, now = new Date()): boolean {
   if (!task.dueDate || task.status === 'done') return false;
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return task.dueDate < startOfToday;
+  return task.dueDate < startOfDay(now, 0);
+}
+
+/** An open task due today or in the next seven days. One that is overdue doesn't count. */
+export function isDueSoon(task: Task, now = new Date()): boolean {
+  if (!task.dueDate || task.status === 'done') return false;
+  return task.dueDate >= startOfDay(now, 0) && task.dueDate < startOfDay(now, 8);
+}
+
+function startOfDay(now: Date, offset: number): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
 }

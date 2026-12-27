@@ -160,6 +160,17 @@ describe('Tasks', () => {
     expect(titles(0)).toHaveLength(4);
   });
 
+  it('filters by due date', async () => {
+    const due = await loader.getHarness(
+      MatSelectHarness.with({ selector: '[aria-label="Due date"]' }),
+    );
+    await due.open();
+    await due.clickOptions({ text: 'Due in 7 days' });
+    expect(service.filterDue()).toBe('soon');
+    expect(columns().flatMap((_, i) => titles(i))).toHaveLength(4);
+    expect(el.querySelector('.clear')).not.toBeNull();
+  });
+
   it('shows tags, subtask progress and the comment count on a card', () => {
     const card = columns()[1].querySelector('app-task-card')!;
     expect(Array.from(card.querySelectorAll('.tags li')).map((t) => t.textContent)).toEqual([

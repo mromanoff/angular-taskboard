@@ -1,3 +1,5 @@
+@use '../../shared/stripes' as *;
+
 h1 {
   margin-bottom: 20px;
 }
@@ -36,28 +38,116 @@ h2 {
   }
 }
 
-// The whole board as a row of blocks, each as wide as its share of the tasks
-.progress {
-  .blocks {
-    display: flex;
-    gap: 5px;
-    height: 44px;
-    margin-bottom: 14px;
+// What needs attention, each number a link to the tasks behind it
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
 
-    div {
-      flex-basis: 0;
-      background: var(--status);
-      border-radius: 9px;
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: start;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 16px 16px 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 150ms ease;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: color-mix(in srgb, var(--ink) 25%, var(--line));
+      }
     }
   }
 
-  .blocks div,
-  li {
-    transition: opacity 0.2s;
+  .label {
+    padding-top: 6px;
+    font-size: 0.9375rem;
+  }
 
-    &.faded {
-      opacity: 0.35;
+  mat-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-size: 17px;
+  }
+
+  strong,
+  .note {
+    grid-column: 1 / -1;
+  }
+
+  strong {
+    margin: 12px 0 8px;
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .note {
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+  }
+
+  .open a {
+    background: var(--accent);
+    border-color: transparent;
+    color: var(--on-accent);
+
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in srgb, var(--ink) 10%, var(--accent));
+      }
     }
+
+    .note {
+      color: inherit;
+    }
+
+    mat-icon {
+      background: var(--on-accent);
+      border-color: transparent;
+      color: var(--accent);
+    }
+  }
+
+  .late .note {
+    color: var(--overdue);
+    font-weight: 600;
+  }
+}
+
+// The whole board as a half circle, with the counts below it
+.progress {
+  .headline {
+    display: block;
+    margin: 0;
+    font-size: 0.8125rem;
+
+    strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 2.5rem;
+    }
+  }
+
+  app-progress-gauge {
+    margin-bottom: 8px;
   }
 
   ul {
@@ -70,7 +160,12 @@ h2 {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 0;
+    padding: 3px 0;
+    transition: opacity 0.2s;
+
+    &.faded {
+      opacity: 0.35;
+    }
 
     &::before {
       content: '';
@@ -78,6 +173,10 @@ h2 {
       height: 9px;
       background: var(--status);
       border-radius: 50%;
+    }
+
+    &.todo::before {
+      @include todo-dot;
     }
 
     strong {
@@ -96,6 +195,7 @@ h2 {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-panel);
+    box-shadow: var(--shadow);
   }
 
   .wide {
@@ -174,7 +274,7 @@ h2 {
 
 .priorities {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -188,9 +288,9 @@ h2 {
   // The track, with the filled part inside it
   div {
     grid-column: 1 / -1;
-    height: 8px;
+    height: 30px;
     background: var(--muted);
-    border-radius: 4px;
+    border-radius: var(--radius-pill);
 
     div {
       background: var(--priority);
@@ -226,22 +326,24 @@ h2 {
   .bars {
     flex: 1;
     align-items: flex-end;
-    gap: 5px;
-    min-height: 120px;
+    justify-content: space-between;
+    gap: 7px;
+    min-height: 140px;
 
     li {
       position: relative;
       flex: 1;
-      max-width: 120px;
-      min-height: 6px;
+      max-width: 44px;
+      min-height: 26px;
       background: var(--bar);
-      border-radius: 7px;
+      border-radius: var(--radius-pill);
     }
 
-    // Outlined as well as red, so it doesn't depend on seeing the color
+    // Striped as well as red, so it doesn't depend on seeing the color
     .late {
-      background: color-mix(in srgb, var(--bar) 22%, transparent);
-      box-shadow: inset 0 0 0 2px var(--bar);
+      @include stripes(var(--bar));
+
+      box-shadow: inset 0 0 0 1.5px var(--bar);
     }
   }
 
@@ -269,8 +371,9 @@ h2 {
     }
 
     .late::before {
-      background: none;
-      box-shadow: inset 0 0 0 2px var(--bar);
+      @include stripes(var(--bar), 1px, 3px);
+
+      box-shadow: inset 0 0 0 1px var(--bar);
     }
   }
 
@@ -321,10 +424,6 @@ h2 {
 // The data comes in once, on the first visit: each mark is uncovered from its own zero.
 // The cards and their text stay still. All of it ends within the 700ms of entrance.ts.
 .entering {
-  .blocks {
-    animation: from-left 700ms var(--ease-out);
-  }
-
   .priorities div div {
     animation: from-left 500ms calc(var(--index) * 60ms) var(--ease-out) backwards;
   }
@@ -356,6 +455,10 @@ h2 {
 
 // Not wide enough for three cards: the list of dates gets a row of its own
 @media (max-width: 1100px) {
+  .numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .panels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

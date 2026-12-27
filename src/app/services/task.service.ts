@@ -1,9 +1,11 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { createSampleTasks } from '../data/sample-tasks';
-import { isOverdue, Task, TaskPriority, TaskStatus } from '../models/task.model';
+import { isDueSoon, isOverdue, Task, TaskPriority, TaskStatus } from '../models/task.model';
 import { readStorage, writeStorage } from '../shared/storage';
 import { parseTasks } from './saved-tasks';
 
+export type StatusFilter = TaskStatus | 'open' | 'all';
+export type DueFilter = 'overdue' | 'soon' | 'all';
 export type SortOption =
   | 'priority-desc'
   | 'priority-asc'
@@ -47,8 +49,8 @@ export class TaskService {
 
   // Filter and sort state
   private readonly filterPrioritySignal = signal<TaskPriority | 'all'>('all');
-  private readonly filterStatusSignal = signal<TaskStatus | 'all'>('all');
-  private readonly filterOverdueSignal = signal<boolean>(false);
+  private readonly filterStatusSignal = signal<StatusFilter>('all');
+  private readonly filterDueSignal = signal<DueFilter>('all');
   private readonly filterTagsSignal = signal<string[]>([]);
   private readonly sortOptionSignal = signal<SortOption>('priority-desc');
   private readonly searchQuerySignal = signal<string>('');
@@ -56,7 +58,7 @@ export class TaskService {
   readonly tasks = this.tasksSignal.asReadonly();
   readonly filterPriority = this.filterPrioritySignal.asReadonly();
   readonly filterStatus = this.filterStatusSignal.asReadonly();
-  readonly filterOverdue = this.filterOverdueSignal.asReadonly();
+  readonly filterDue = this.filterDueSignal.asReadonly();
   readonly filterTags = this.filterTagsSignal.asReadonly();
   readonly sortOption = this.sortOptionSignal.asReadonly();
   readonly searchQuery = this.searchQuerySignal.asReadonly();
@@ -67,7 +69,7 @@ export class TaskService {
       [
         this.filterPrioritySignal() !== 'all',
         this.filterStatusSignal() !== 'all',
-        this.filterOverdueSignal(),
+        this.filterDueSignal() !== 'all',
         this.filterTagsSignal().length > 0,
         this.searchQuerySignal().trim() !== '',
       ].filter(Boolean).length,
@@ -78,7 +80,7 @@ export class TaskService {
     let tasks = this.tasksSignal();
     const filterPriority = this.filterPrioritySignal();
     const filterStatus = this.filterStatusSignal();
-    const filterOverdue = this.filterOverdueSignal();
+    const filterDue = this.filterDueSignal();
     const filterTags = this.filterTagsSignal();
     const sortOption = this.sortOptionSignal();
     const searchQuery = this.searchQuerySignal().toLowerCase().trim();
@@ -88,12 +90,15 @@ export class TaskService {
       tasks = tasks.filter((task) => task.priority === filterPriority);
     }
 
-    if (filterStatus !== 'all') {
+    if (filterStatus === 'open') {
+      tasks = tasks.filter((task) => task.status !== 'done');
+    } else if (filterStatus !== 'all') {
       tasks = tasks.filter((task) => task.status === filterStatus);
     }
 
-    if (filterOverdue) {
-      tasks = tasks.filter((task) => isOverdue(task));
+    if (filterDue !== 'all') {
+      const isDue = filterDue === 'overdue' ? isOverdue : isDueSoon;
+      tasks = tasks.filter((task) => isDue(task));
     }
 
     // Apply tag filter
@@ -228,12 +233,12 @@ export class TaskService {
     this.filterPrioritySignal.set(priority);
   }
 
-  setFilterStatus(status: TaskStatus | 'all'): void {
+  setFilterStatus(status: StatusFilter): void {
     this.filterStatusSignal.set(status);
   }
 
-  setFilterOverdue(overdue: boolean): void {
-    this.filterOverdueSignal.set(overdue);
+  setFilterDue(due: DueFilter): void {
+    this.filterDueSignal.set(due);
   }
 
   setSortOption(option: SortOption): void {
@@ -251,7 +256,7 @@ export class TaskService {
   clearFilters(): void {
     this.filterPrioritySignal.set('all');
     this.filterStatusSignal.set('all');
-    this.filterOverdueSignal.set(false);
+    this.filterDueSignal.set('all');
     this.filterTagsSignal.set([]);
     this.searchQuerySignal.set('');
   }

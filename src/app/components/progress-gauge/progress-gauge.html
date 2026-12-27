@@ -1,0 +1,51 @@
+<svg viewBox="0 0 200 115" aria-hidden="true">
+  <defs>
+    <!-- Rounds the two outer ends, whichever parts are there -->
+    <mask [id]="id + '-shape'" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="115">
+      <path
+        class="shape"
+        d="M 16 100 A 84 84 0 0 1 184 100"
+        pathLength="1"
+        [attr.stroke-dasharray]="entrance() + ' 2'"
+      />
+    </mask>
+    <mask [id]="id + '-inside'" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="115">
+      <path
+        class="shape inside"
+        d="M 16 100 A 84 84 0 0 1 184 100"
+        pathLength="1"
+        [attr.stroke-dasharray]="entrance() + ' 2'"
+      />
+    </mask>
+    @for (arc of arcs(); track arc.id) {
+      @if (arc.striped) {
+        <pattern
+          [id]="id + '-stripes-' + arc.id"
+          width="6"
+          height="6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <rect width="1.5" height="6" [style.fill]="arc.color" />
+        </pattern>
+      }
+    }
+  </defs>
+  @for (arc of arcs(); track arc.id) {
+    <g
+      class="part"
+      [class.faded]="highlighted() !== null && highlighted() !== arc.id"
+      (mouseenter)="highlighted.set(arc.id)"
+      (mouseleave)="highlighted.set(null)"
+    >
+      <path [attr.d]="arc.path" [style.stroke]="arc.color" [attr.mask]="'url(#' + id + '-shape)'" />
+      @if (arc.striped) {
+        <g [attr.mask]="'url(#' + id + '-inside)'">
+          <path class="background" [attr.d]="arc.inside" />
+          <path [attr.d]="arc.inside" [attr.stroke]="'url(#' + id + '-stripes-' + arc.id + ')'" />
+        </g>
+      }
+    </g>
+  }
+</svg>
+<div class="middle"><ng-content /></div>

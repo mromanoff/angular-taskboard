@@ -8,14 +8,14 @@
       <span class="with-touch">Press and hold a card to drag it.</span>
     </p>
   </div>
-  @if (stats().overdue > 0 || filterOverdue()) {
+  @if (stats().overdue > 0 || filterDue() === 'overdue') {
     <button
       class="overdue-toggle touch-target"
       type="button"
-      [attr.aria-pressed]="filterOverdue()"
+      [attr.aria-pressed]="filterDue() === 'overdue'"
       (click)="toggleOverdue()"
     >
-      {{ filterOverdue() ? 'Showing overdue only' : stats().overdue + ' overdue' }}
+      {{ filterDue() === 'overdue' ? 'Showing overdue only' : stats().overdue + ' overdue' }}
     </button>
   }
 </div>
@@ -70,9 +70,22 @@
         (selectionChange)="setStatus($event.value)"
       >
         <mat-option value="all">Any status</mat-option>
+        <mat-option value="open">Not done</mat-option>
         <mat-option value="todo">To do</mat-option>
         <mat-option value="in-progress">In progress</mat-option>
         <mat-option value="done">Done</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-select
+        aria-label="Due date"
+        [value]="filterDue()"
+        (selectionChange)="setDue($event.value)"
+      >
+        <mat-option value="all">Any due date</mat-option>
+        <mat-option value="overdue">Overdue</mat-option>
+        <mat-option value="soon">Due in 7 days</mat-option>
       </mat-select>
     </mat-form-field>
 

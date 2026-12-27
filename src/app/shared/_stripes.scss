@@ -1,0 +1,11 @@
+/// Diagonal stripes, for marks that shouldn't be told apart by color alone.
+@mixin stripes($color, $line: 1.5px, $step: 6px) {
+  background: repeating-linear-gradient(135deg, $color 0 $line, transparent $line $step);
+}
+
+/// The dot that stands for "To do": a ring with stripes, like its part of the progress gauge.
+@mixin todo-dot {
+  @include stripes(var(--todo));
+
+  box-shadow: inset 0 0 0 1px var(--todo);
+}
