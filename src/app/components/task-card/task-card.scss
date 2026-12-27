@@ -9,13 +9,12 @@
   padding: 12px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  border-radius: var(--radius-card);
   cursor: grab;
 }
 
 :host(:hover) {
-  box-shadow: 0 4px 10px -2px rgb(0 0 0 / 0.12);
+  border-color: color-mix(in srgb, var(--ink) 25%, var(--line));
 }
 
 :host(:active) {

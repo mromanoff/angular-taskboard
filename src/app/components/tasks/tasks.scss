@@ -4,8 +4,7 @@
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  border-radius: var(--radius-panel);
 }
 
 .heading {
@@ -120,7 +119,7 @@
   padding: 10px;
   background: var(--lane);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-lane);
 
   &.in-progress {
     --status: var(--in-progress);
@@ -178,7 +177,7 @@
   margin: 0;
   padding: 0 12px;
   border: 1px dashed var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   color: var(--ink-muted);
   font-size: 0.8125rem;
   text-align: center;

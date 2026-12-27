@@ -105,10 +105,10 @@ nav {
   gap: 6px;
   height: 36px;
   padding: 0 16px 0 12px;
-  background: var(--ink);
+  background: var(--accent);
   border: 0;
-  border-radius: 8px;
-  color: var(--surface);
+  border-radius: 999px;
+  color: var(--on-accent);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
