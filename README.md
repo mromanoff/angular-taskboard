@@ -13,7 +13,7 @@ A Kanban task board built with Angular 22: signals, Signal Forms, standalone com
 - **Kanban board**: drag tasks between To do, In progress and Done, or use the button on each card
 - **Tasks with detail**: priority, due date, tags, subtasks and comments, with progress shown on the card
 - **Search, filter and sort**: by text, priority, status, tags or overdue
-- **Dashboard**: overall progress, what is due next, open tasks by priority, and an activity chart by week, month or year
+- **Dashboard**: overall progress, what is due next, open tasks by priority, an activity chart by week, month or year, and how many tasks were finished on time
 - **Light and dark themes**: follows the system setting and remembers your choice
 - **Works on phones and from the keyboard**
 

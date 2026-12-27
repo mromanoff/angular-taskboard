@@ -24,25 +24,25 @@ h2 {
   --status: var(--done);
 }
 
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 18px;
+  color: var(--ink-muted);
+
+  strong {
+    color: var(--ink);
+    font-size: 2.75rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+}
+
 // The whole board as a row of blocks, each as wide as its share of the tasks
 .progress {
-  p {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 10px;
-    margin: 0 0 18px;
-    color: var(--ink-muted);
-
-    strong {
-      color: var(--ink);
-      font-size: 2.75rem;
-      font-weight: 600;
-      line-height: 1;
-      letter-spacing: -0.04em;
-    }
-  }
-
   .blocks {
     display: flex;
     gap: 5px;
@@ -104,7 +104,7 @@ h2 {
   }
 
   .wide {
-    grid-column: 1 / -1;
+    grid-column: span 2;
   }
 }
 
@@ -203,6 +203,107 @@ h2 {
   }
 }
 
+// One bar per finished task: its height is the days it took, its color whether it was late
+.pace {
+  display: flex;
+  flex-direction: column;
+
+  .on-time {
+    --bar: var(--done);
+  }
+
+  .late {
+    --bar: var(--high);
+  }
+
+  .no-date {
+    --bar: var(--todo);
+  }
+
+  ol,
+  ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bars {
+    flex: 1;
+    align-items: flex-end;
+    gap: 5px;
+    min-height: 120px;
+
+    li {
+      position: relative;
+      flex: 1;
+      max-width: 120px;
+      min-height: 6px;
+      background: var(--bar);
+      border-radius: 7px;
+    }
+  }
+
+  .caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin: 10px 0 18px;
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+
+    ul {
+      gap: 14px;
+    }
+
+    li::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      background: var(--bar);
+      border-radius: 50%;
+    }
+  }
+
+  dl {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+
+    &:not(:empty) {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    span {
+      display: block;
+      color: var(--ink-muted);
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  dt {
+    font-size: 0.9375rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
 .empty {
   color: var(--ink-muted);
 
@@ -225,7 +326,8 @@ h2 {
     order: -2;
   }
 
-  .due {
+  .due,
+  .pace {
     grid-column: 1 / -1;
   }
 }
@@ -233,6 +335,11 @@ h2 {
 @media (max-width: 640px) {
   .panels {
     grid-template-columns: minmax(0, 1fr);
+
+    // Spanning two columns would add a second one
+    .wide {
+      grid-column: auto;
+    }
   }
 
   .progress,

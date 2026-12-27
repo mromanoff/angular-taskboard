@@ -32,7 +32,7 @@ describe('Tasks', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('puts each task in the column for its status', () => {
-    expect(columns().map((_, i) => titles(i).length)).toEqual([5, 1, 2]);
+    expect(columns().map((_, i) => titles(i).length)).toEqual([5, 1, 8]);
     expect(titles(1)).toEqual(['Implement task service']);
   });
 
@@ -78,12 +78,12 @@ describe('Tasks', () => {
   it('only deletes after confirmation', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     clickButton('Delete: Implement task service');
-    expect(service.getAllTasks()).toHaveLength(8);
+    expect(service.getAllTasks()).toHaveLength(14);
 
     confirm.mockReturnValue(true);
     clickButton('Delete: Implement task service');
     await fixture.whenStable();
-    expect(service.getAllTasks()).toHaveLength(7);
+    expect(service.getAllTasks()).toHaveLength(13);
     expect(titles(1)).toEqual([]);
   });
 
@@ -173,7 +173,7 @@ describe('Tasks', () => {
     };
 
     await addInto('   ');
-    expect(service.getAllTasks()).toHaveLength(8);
+    expect(service.getAllTasks()).toHaveLength(14);
 
     await addInto('Write the release notes');
     expect(titles(1)).toContain('Write the release notes');

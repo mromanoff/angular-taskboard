@@ -6,7 +6,7 @@
   <div class="panels">
     <section class="progress" aria-labelledby="progress-title">
       <h2 id="progress-title">Progress</h2>
-      <p>
+      <p class="headline">
         <strong>{{ completionRate() }}%</strong>
         {{ stats().done }} of {{ stats().total }} tasks done
       </p>
@@ -75,6 +75,58 @@
 
     <section class="wide">
       <app-stats-chart heading="Activity" [periods]="activity()" />
+    </section>
+
+    <section class="pace" aria-labelledby="pace-title">
+      <h2 id="pace-title">Pace</h2>
+      @if (pace().bars.length > 0) {
+        <p class="headline">
+          @if (pace().onTimeRate !== null) {
+            <strong>{{ pace().onTimeRate }}%</strong> finished on time
+          } @else {
+            No finished task had a due date
+          }
+        </p>
+        <ol class="bars">
+          @for (bar of pace().bars; track bar.id) {
+            <li
+              [class]="bar.punctuality"
+              [style.height.%]="bar.height"
+              [title]="bar.title + ': ' + bar.took"
+            >
+              <span class="cdk-visually-hidden">
+                {{ bar.title }}: {{ bar.took }}{{ bar.punctuality === 'late' ? ', late' : '' }}
+              </span>
+            </li>
+          }
+        </ol>
+        <div class="caption">
+          <span>Days to finish, latest tasks</span>
+          <ul aria-hidden="true">
+            @for (item of paceLegend(); track item.id) {
+              <li [class]="item.id">{{ item.label }}</li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="empty">Finish a task to see how long your tasks take.</p>
+      }
+      <dl>
+        @if (pace().average; as average) {
+          <div>
+            <dt>Average time to finish</dt>
+            <dd>{{ average }}</dd>
+          </div>
+        }
+        @if (pace().oldestOpen; as oldest) {
+          <div>
+            <dt>
+              Oldest open task <span>{{ oldest.title }}</span>
+            </dt>
+            <dd>{{ oldest.age }}</dd>
+          </div>
+        }
+      </dl>
     </section>
   </div>
 }
