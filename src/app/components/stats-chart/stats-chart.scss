@@ -13,8 +13,9 @@ header,
 
 h2 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 button {
@@ -41,13 +42,13 @@ button {
   grid-auto-flow: column;
   padding: 4px;
   background: var(--muted);
-  border-radius: 10px;
+  border-radius: 999px;
 
   &::before {
     content: '';
     grid-area: 1 / 1;
     background: var(--surface);
-    border-radius: 7px;
+    border-radius: 999px;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
     translate: calc(var(--selected) * 100%);
     transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
