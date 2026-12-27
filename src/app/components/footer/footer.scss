@@ -1,0 +1,75 @@
+footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  box-sizing: border-box;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+
+  // The same fading hairline as under the navigation bar
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 24px auto;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--line) 15% 85%, transparent);
+  }
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+}
+
+ul {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  // Lines the last icon up with the page edge, past its own padding
+  margin-right: -8px;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  display: grid;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 600px) {
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 12px;
+
+    &::before {
+      inset-inline: 12px;
+    }
+  }
+
+  ul {
+    margin: 4px 0 0 -8px;
+  }
+}
