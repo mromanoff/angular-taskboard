@@ -16,7 +16,7 @@
         [attr.aria-selected]="i === selectedIndex()"
         [attr.aria-controls]="id + '-panel'"
         [tabIndex]="i === selectedIndex() ? 0 : -1"
-        (click)="selectedIndex.set(i)"
+        (click)="usingKeys.set($event.detail === 0); selectedIndex.set(i)"
         (keydown)="onTabKey($event)"
       >
         {{ item.label }}
@@ -56,7 +56,7 @@
           [attr.aria-label]="option.label"
           [attr.aria-pressed]="option.type === chartType()"
           [title]="option.label"
-          (click)="chartType.set(option.type)"
+          (click)="usingKeys.set($event.detail === 0); chartType.set(option.type)"
         >
           <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
         </button>

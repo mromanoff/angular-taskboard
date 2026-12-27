@@ -69,25 +69,27 @@ nav {
   box-sizing: border-box;
   background: color-mix(in srgb, var(--surface) 60%, transparent);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 
   a {
     display: flex;
     align-items: center;
     padding: 0 18px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     color: var(--ink-muted);
     font-size: 0.875rem;
     font-weight: 500;
     transition: color 150ms;
 
-    &:hover,
-    &.active {
-      color: var(--ink);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--ink);
+      }
     }
 
     &.active {
       background: var(--muted);
+      color: var(--ink);
     }
   }
 }

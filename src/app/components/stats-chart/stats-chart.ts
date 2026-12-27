@@ -43,6 +43,7 @@ let nextId = 0;
 @Component({
   selector: 'app-stats-chart',
   imports: [MatIconModule],
+  host: { '[class.instant]': 'usingKeys()' },
   templateUrl: './stats-chart.html',
   styleUrl: './stats-chart.scss',
 })
@@ -63,6 +64,8 @@ export class StatsChart {
 
   protected readonly chartType = signal<ChartType>('area');
   protected readonly selectedIndex = signal(0);
+  /** Changes made from the keyboard show at once. A click that comes from a key has no `detail`. */
+  protected readonly usingKeys = signal(false);
   protected readonly period = computed(() => this.periods()[this.selectedIndex()]);
 
   /** The point under the pointer or picked with the arrow keys. */
@@ -124,6 +127,7 @@ export class StatsChart {
     const index = moveIndex(event.key, this.selectedIndex(), count, true);
     if (index === null) return;
     event.preventDefault();
+    this.usingKeys.set(true);
     this.selectedIndex.set(index);
     this.tabs()[index].nativeElement.focus();
   }

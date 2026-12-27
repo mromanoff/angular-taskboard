@@ -53,8 +53,10 @@ a {
   text-decoration: none;
   transition: color 150ms;
 
-  &:hover {
-    color: var(--ink);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ink);
+    }
   }
 }
 

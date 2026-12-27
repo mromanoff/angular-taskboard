@@ -41,9 +41,11 @@ button {
   font-weight: 500;
   cursor: pointer;
 
-  &:hover {
-    background: var(--muted);
-    color: var(--ink);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--muted);
+      color: var(--ink);
+    }
   }
 
   &.submit {
