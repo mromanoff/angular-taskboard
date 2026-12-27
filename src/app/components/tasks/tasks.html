@@ -2,9 +2,7 @@
   <div>
     <h1 tabindex="-1">Tasks</h1>
     <p id="move-hint">
-      <span class="with-mouse"
-        >Drag a card, or focus it and press the left or right arrow key to move it.</span
-      >
+      <span class="with-mouse">Drag a card, or focus it and press an arrow key to move it.</span>
       <span class="with-touch">Press and hold a card to drag it.</span>
     </p>
   </div>
@@ -125,6 +123,7 @@
         [value]="sortOption()"
         (selectionChange)="setSort($event.value)"
       >
+        <mat-option value="manual">My order</mat-option>
         <mat-option value="priority-desc">Highest priority first</mat-option>
         <mat-option value="priority-asc">Lowest priority first</mat-option>
         <mat-option value="due-date-asc">Due soonest first</mat-option>
@@ -167,6 +166,8 @@
             [task]="task"
             (keydown.arrowleft)="moveByKey($event, task, -1)"
             (keydown.arrowright)="moveByKey($event, task, 1)"
+            (keydown.arrowup)="reorderByKey($event, task, column, -1)"
+            (keydown.arrowdown)="reorderByKey($event, task, column, 1)"
             (move)="moveFromCard(task, $event)"
             (edit)="openEditTaskDialog(task)"
             (remove)="deleteTask(task)"

@@ -18,7 +18,7 @@ A Kanban board with an analytics dashboard, built with Angular 22, signals and T
 
 ## Features
 
-- **Kanban board**: drag cards between columns, move them with the arrow keys, or use the button on each card. A deleted task can be brought back with Undo.
+- **Kanban board**: drag cards between columns or into your own order, move them with the arrow keys, or use the button on each card. A deleted task can be brought back with Undo.
 - **Tasks with detail**: assignee, priority, due date, tags, subtasks and comments, with subtask progress on the card.
 - **Search, filter and sort**: by text, priority, status, due date, person or tags.
 - **Dashboard**: what needs attention, with links to those tasks, overall progress, what is due next, open tasks by priority, activity by week, month or year, how often tasks are finished on time, and who has what.
