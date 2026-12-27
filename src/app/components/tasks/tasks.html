@@ -1,6 +1,6 @@
 <div class="heading">
   <div>
-    <h1>Tasks</h1>
+    <h1 tabindex="-1">Tasks</h1>
     <p id="move-hint">
       <span class="with-mouse"
         >Drag a card, or focus it and press the left or right arrow key to move it.</span
@@ -10,7 +10,7 @@
   </div>
   @if (stats().overdue > 0 || filterOverdue()) {
     <button
-      class="overdue-toggle"
+      class="overdue-toggle touch-target"
       type="button"
       [attr.aria-pressed]="filterOverdue()"
       (click)="toggleOverdue()"
@@ -140,7 +140,7 @@
             [task]="task"
             (keydown.arrowleft)="moveByKey($event, task, -1)"
             (keydown.arrowright)="moveByKey($event, task, 1)"
-            (move)="moveTask(task, $event)"
+            (move)="moveFromCard(task, $event)"
             (edit)="openEditTaskDialog(task)"
             (remove)="deleteTask(task)"
           />

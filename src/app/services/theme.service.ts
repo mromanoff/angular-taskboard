@@ -45,14 +45,8 @@ export class ThemeService {
   }
 
   private applyTheme(theme: Theme): void {
-    const body = document.body;
-    if (theme === 'dark') {
-      body.classList.add('dark-theme');
-      body.classList.remove('light-theme');
-    } else {
-      body.classList.add('light-theme');
-      body.classList.remove('dark-theme');
-    }
+    // Every color is written with light-dark(), which follows this. See also index.html.
+    document.documentElement.style.colorScheme = theme;
   }
 
   private saveTheme(theme: Theme): void {

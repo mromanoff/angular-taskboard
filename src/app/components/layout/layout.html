@@ -1,16 +1,26 @@
 <header>
   <div class="bar">
-    <a class="brand" routerLink="/dashboard" aria-label="Taskboard home">
+    <a class="brand touch-target" routerLink="/dashboard" aria-label="Taskboard home">
       <span class="logo">
         <app-logo />
       </span>
       <span class="name">Taskboard</span>
     </a>
     <nav aria-label="Main">
-      <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"
+      <a
+        class="touch-target"
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
         >Dashboard</a
       >
-      <a routerLink="/tasks" routerLinkActive="active" ariaCurrentWhenActive="page">Tasks</a>
+      <a
+        class="touch-target"
+        routerLink="/tasks"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >Tasks</a
+      >
     </nav>
     <div class="actions">
       <button
@@ -21,7 +31,7 @@
       >
         <mat-icon>{{ theme() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
       </button>
-      <button class="add" type="button" aria-label="Add task" (click)="addTask()">
+      <button class="add touch-target" type="button" aria-label="Add task" (click)="addTask()">
         <mat-icon>add</mat-icon>
         <span>Add task</span>
       </button>

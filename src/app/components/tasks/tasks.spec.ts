@@ -3,7 +3,8 @@ import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { Task } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
 import { Tasks } from './tasks';
@@ -12,6 +13,7 @@ describe('Tasks', () => {
   let fixture: ComponentFixture<Tasks>;
   let service: TaskService;
   let loader: HarnessLoader;
+  let rootLoader: HarnessLoader;
   let el: HTMLElement;
 
   const columns = () => Array.from(el.querySelectorAll('.column'));
@@ -25,11 +27,10 @@ describe('Tasks', () => {
     fixture = TestBed.createComponent(Tasks);
     service = TestBed.inject(TaskService);
     loader = TestbedHarnessEnvironment.loader(fixture);
+    rootLoader = TestbedHarnessEnvironment.documentRootLoader(fixture);
     el = fixture.nativeElement;
     await fixture.whenStable();
   });
-
-  afterEach(() => vi.restoreAllMocks());
 
   it('puts each task in the column for its status', () => {
     expect(columns().map((_, i) => titles(i).length)).toEqual([4, 2, 8]);
@@ -75,16 +76,33 @@ describe('Tasks', () => {
     expect(service.getTaskById(task.id)).toBe(task);
   });
 
-  it('only deletes after confirmation', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    clickButton('Delete: Redesign the checkout page');
-    expect(service.getAllTasks()).toHaveLength(14);
-
-    confirm.mockReturnValue(true);
+  it('deletes at once, and puts the task back in its place on Undo', async () => {
+    document.body.append(el);
+    const before = service.getAllTasks();
     clickButton('Delete: Redesign the checkout page');
     await fixture.whenStable();
     expect(service.getAllTasks()).toHaveLength(13);
     expect(titles(1)).toEqual(['Add Apple Pay']);
+    expect(document.activeElement?.getAttribute('aria-label')).toContain('Add Apple Pay');
+
+    const snackBar = await rootLoader.getHarness(MatSnackBarHarness);
+    expect(await snackBar.getMessage()).toBe('Deleted "Redesign the checkout page"');
+    await snackBar.dismissWithAction();
+    expect(service.getAllTasks()).toEqual(before);
+    expect(document.activeElement?.getAttribute('data-task-id')).toBe('task-3');
+  });
+
+  it('keeps the focus on a card moved with its button, or near it when a filter hides it', async () => {
+    document.body.append(el);
+    clickButton('Complete: Redesign the checkout page');
+    await fixture.whenStable();
+    expect(document.activeElement?.getAttribute('data-task-id')).toBe('task-3');
+
+    service.setFilterStatus('in-progress');
+    await fixture.whenStable();
+    clickButton('Complete: Add Apple Pay');
+    await fixture.whenStable();
+    expect(document.activeElement?.tagName).toBe('H1');
   });
 
   it('filters the board by search text and clears it again', async () => {

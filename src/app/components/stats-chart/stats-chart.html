@@ -9,6 +9,7 @@
     @for (item of periods(); track item.id; let i = $index) {
       <button
         #tab
+        class="touch-target"
         type="button"
         role="tab"
         [id]="id + '-' + item.id"
@@ -50,6 +51,7 @@
     <div class="types" role="group" aria-label="Chart type">
       @for (option of chartTypes; track option.type) {
         <button
+          class="touch-target"
           type="button"
           [attr.aria-label]="option.label"
           [attr.aria-pressed]="option.type === chartType()"

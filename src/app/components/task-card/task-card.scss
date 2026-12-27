@@ -152,7 +152,8 @@ mat-icon {
   }
 
   :host(:hover) .tools button,
-  :host(:focus-within) .tools button {
+  :host(:focus-visible) .tools button,
+  :host(:has(:focus-visible)) .tools button {
     opacity: 1;
   }
 }
@@ -162,10 +163,6 @@ mat-icon {
     width: 40px;
     height: 40px;
     margin-block: -8px;
-  }
-
-  .steps button {
-    min-height: 40px;
   }
 }
 
@@ -232,6 +229,11 @@ mat-icon {
     min-height: 28px;
     padding: 0 12px;
     font-weight: 500;
+    white-space: nowrap;
+
+    @media (hover: none) {
+      min-height: 40px;
+    }
   }
 
   button:last-child {

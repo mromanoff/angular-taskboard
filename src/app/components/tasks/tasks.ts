@@ -15,11 +15,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Task, TaskPriority, TaskStatus } from '../../models/task.model';
 import { SortOption, TaskService } from '../../services/task.service';
 import { QuickAdd } from '../quick-add/quick-add';
 import { TaskCard } from '../task-card/task-card';
 import { openTaskForm } from '../task-form-dialog/task-form-dialog';
+
+/** Long enough to reach the Undo button with the keyboard. */
+const UNDO_TIME = 10_000;
 
 interface Column {
   status: TaskStatus;
@@ -47,6 +51,7 @@ interface Column {
 export class Tasks {
   private taskService = inject(TaskService);
   private dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
   private announcer = inject(LiveAnnouncer);
   private injector = inject(Injector);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -87,6 +92,13 @@ export class Tasks {
     this.moveTask(event.previousContainer.data[event.previousIndex], status);
   }
 
+  /** Moves a task from a button or key press on its card, which is drawn again in the new column. */
+  moveFromCard(task: Task, status: TaskStatus): void {
+    const next = this.neighborOf(task);
+    this.moveTask(task, status);
+    this.focusCard(task, next);
+  }
+
   moveTask(task: Task, status: TaskStatus): void {
     this.taskService.updateTaskStatus(task.id, status);
     this.announcer.announce(`Moved ${task.title} to ${this.columnTitle(status)}.`);
@@ -100,11 +112,30 @@ export class Tasks {
     const order = this.columns().map((column) => column.status);
     const status = order[order.indexOf(task.status) + step];
     if (!status) return;
-    this.moveTask(task, status);
-    // The card is drawn again in its new column, so put the focus back on it
+    this.moveFromCard(task, status);
+  }
+
+  private neighborOf(task: Task): Task | undefined {
+    const tasks = this.columns().find((column) => column.status === task.status)?.tasks ?? [];
+    const index = tasks.indexOf(task);
+    return tasks[index + 1] ?? tasks[index - 1];
+  }
+
+  /**
+   * Focuses the first of the tasks that is on the board, or else its heading, once it is drawn.
+   * Without this the focus is lost with the old card, and Tab starts again at the top of the page.
+   */
+  private focusCard(...tasks: (Task | undefined)[]): void {
+    const board = this.host.nativeElement;
+    // Only follow the card for people using the keyboard: after a tap the page should stay put
+    const preventScroll = !board.querySelector(':focus-visible');
     afterNextRender(
-      () =>
-        this.host.nativeElement.querySelector<HTMLElement>(`[data-task-id="${task.id}"]`)?.focus(),
+      () => {
+        const target = tasks
+          .map((task) => task && board.querySelector<HTMLElement>(`[data-task-id="${task.id}"]`))
+          .find((card) => card);
+        (target ?? board.querySelector<HTMLElement>('h1'))?.focus({ preventScroll });
+      },
       { injector: this.injector },
     );
   }
@@ -124,9 +155,17 @@ export class Tasks {
   }
 
   deleteTask(task: Task): void {
-    if (confirm(`Delete "${task.title}"? This can't be undone.`)) {
-      this.taskService.deleteTask(task.id);
-    }
+    const index = this.taskService.getAllTasks().indexOf(task);
+    const next = this.neighborOf(task);
+    this.taskService.deleteTask(task.id);
+    this.focusCard(next);
+    this.snackBar
+      .open(`Deleted "${task.title}"`, 'Undo', { duration: UNDO_TIME })
+      .onAction()
+      .subscribe(() => {
+        this.taskService.restoreTask(task, index);
+        this.focusCard(task);
+      });
   }
 
   openEditTaskDialog(task: Task): void {
