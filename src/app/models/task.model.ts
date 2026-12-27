@@ -25,6 +25,8 @@ export interface Task {
   priority: TaskPriority;
   status: TaskStatus;
   dueDate: Date | null;
+  /** The id of one of the `PEOPLE`. */
+  assigneeId?: string | null;
   createdAt: Date;
   /** Set by TaskService when the task moves to done, cleared when it is reopened. */
   completedAt?: Date | null;

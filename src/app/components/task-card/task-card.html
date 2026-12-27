@@ -45,6 +45,14 @@
 }
 
 <div class="bottom">
+  @if (assignee(); as person) {
+    <app-avatar
+      role="img"
+      [attr.aria-label]="'Assigned to ' + person.name"
+      [matTooltip]="person.name"
+      [person]="person"
+    />
+  }
   @if (task().dueDate) {
     <span class="due" [class.overdue]="overdue()">
       {{ overdue() ? 'Overdue since' : 'Due' }} {{ task().dueDate | date: 'MMM d' }}

@@ -1,0 +1,17 @@
+:host {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--avatar-size, 26px);
+  height: var(--avatar-size, 26px);
+  border-radius: 50%;
+  // Two capitals fill the circle at any size
+  font-size: calc(var(--avatar-size, 26px) * 0.4);
+  font-weight: 600;
+  line-height: 1;
+}
+
+:host(.nobody) {
+  border: 1.5px dashed var(--ink-muted);
+}

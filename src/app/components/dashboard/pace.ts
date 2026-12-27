@@ -20,11 +20,10 @@ export interface Pace {
   average: string | null;
   /** The latest finished tasks, the oldest of them first. */
   bars: PaceBar[];
-  oldestOpen: { title: string; age: string } | null;
 }
 
-/** Whether finished tasks met their due dates, and how long tasks take. */
-export function taskPace(tasks: Task[], now = new Date()): Pace {
+/** Whether finished tasks met their due dates, and how long they took. */
+export function taskPace(tasks: Task[]): Pace {
   const finished = tasks
     .flatMap((task) => {
       if (task.status !== 'done' || !task.completedAt) return [];
@@ -46,10 +45,6 @@ export function taskPace(tasks: Task[], now = new Date()): Pace {
   const latest = finished.slice(-BAR_LIMIT);
   const slowest = Math.max(1, ...latest.map((task) => task.days));
 
-  const [oldest] = tasks
-    .filter((task) => task.status !== 'done')
-    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-
   return {
     onTimeRate: dated.length ? Math.round((onTime.length / dated.length) * 100) : null,
     average: finished.length ? formatDays(totalDays / finished.length) : null,
@@ -60,9 +55,6 @@ export function taskPace(tasks: Task[], now = new Date()): Pace {
       took: formatDays(days),
       height: (days / slowest) * 100,
     })),
-    oldestOpen: oldest
-      ? { title: oldest.title, age: formatDays(daysBetween(oldest.createdAt, now)) }
-      : null,
   };
 }
 

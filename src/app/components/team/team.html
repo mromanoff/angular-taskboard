@@ -1,0 +1,19 @@
+<ul>
+  @for (member of members(); track member.id) {
+    <li>
+      <a routerLink="/tasks" (click)="showOnly(member.id)">
+        <app-avatar [person]="member.person" />
+        <div>
+          <strong>{{ member.name }}</strong>
+          <span>{{ member.note }}</span>
+        </div>
+        <div class="counts">
+          <strong>{{ countUp(member.open, entrance()) }} open</strong>
+          @if (member.overdue > 0) {
+            <span class="late">{{ member.overdue }} overdue</span>
+          }
+        </div>
+      </a>
+    </li>
+  }
+</ul>

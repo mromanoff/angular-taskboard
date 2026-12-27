@@ -102,7 +102,7 @@
   min-width: 0;
 
   .sort {
-    flex-grow: 1.3;
+    flex-grow: 1.5;
   }
 }
 
@@ -219,7 +219,8 @@
   }
 }
 
-@media (max-width: 960px) {
+// Six filters need a row of their own sooner than the board needs fewer columns
+@media (max-width: 1360px) {
   .filter-bar {
     flex-wrap: wrap;
   }
@@ -227,6 +228,14 @@
   .search-field,
   .filters {
     flex-basis: 100% !important;
+  }
+}
+
+// Below this, one row would cut off the longer choices
+@media (max-width: 940px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

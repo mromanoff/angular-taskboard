@@ -76,6 +76,32 @@ describe('Dashboard', () => {
     expect(notes).toEqual(['All done', 'Nothing started', 'Nothing coming up', 'Nothing is late']);
   });
 
+  it('shows who has the open tasks, and opens the board with them', async () => {
+    const rows = () =>
+      [...el.querySelectorAll<HTMLAnchorElement>('.team a')].map((row) =>
+        [...row.querySelectorAll('div > *')].map((part) => part.textContent).join(' | '),
+      );
+    expect(rows()).toEqual([
+      'Ava Chen | 1 in progress, 1 to do | 2 open',
+      'Nina Patel | 2 to do | 2 open | 1 overdue',
+      'Leo Marsh | 1 in progress | 1 open',
+      'Sam Ortiz | 1 to do | 1 open',
+    ]);
+
+    el.querySelectorAll<HTMLAnchorElement>('.team a')[1].click();
+    await fixture.whenStable();
+    const shown = Object.values(service.tasksByStatus()).flat();
+    expect(shown.map((task) => task.id).sort()).toEqual(['task-4', 'task-6']);
+
+    service.updateTaskStatus('task-7', 'done');
+    newTask();
+    await fixture.whenStable();
+    expect(rows().slice(3)).toEqual([
+      'Sam Ortiz | Nothing to do | 0 open',
+      'Unassigned | 1 to do | 1 open',
+    ]);
+  });
+
   it('shows how many tasks were finished on time', async () => {
     const card = el.querySelector('.pace')!;
     expect(card.querySelector('.headline')?.textContent).toMatch(/75%\s+finished on time/);
@@ -87,7 +113,7 @@ describe('Dashboard', () => {
     await fixture.whenStable();
     expect(card.querySelector('.bars')).toBeNull();
     expect(card.textContent).toContain('Finish a task');
-    expect(card.querySelector('dl')?.textContent).toMatch(/Only one\s*Under a day/);
+    expect(card.querySelector('dl')).toBeNull();
   });
 
   it('fades the other statuses while one is pointed at', async () => {
