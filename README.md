@@ -8,12 +8,12 @@ A Kanban board with an analytics dashboard, built with Angular 22, signals and T
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dashboard-dark.png" />
-  <img src="docs/screenshot-dashboard.png" alt="The dashboard: four numbers that link to their tasks, progress, tasks due next, open tasks by priority, an activity chart and how long tasks take" />
+  <img src="docs/screenshot-dashboard.png" alt="The dashboard: four numbers that link to their tasks, progress, tasks due next, open tasks by priority, an activity chart, how long tasks take and who has what" />
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-board-dark.png" />
-  <img src="docs/screenshot-board.png" alt="The task board: cards in three columns, To do, In progress and Done, under a row of filters" />
+  <img src="docs/screenshot-board.png" alt="The task board: cards with the initials of who has them, in three columns, To do, In progress and Done, under a row of filters" />
 </picture>
 
 ## Features
@@ -27,7 +27,7 @@ A Kanban board with an analytics dashboard, built with Angular 22, signals and T
 
 <table>
   <tr>
-    <td width="66%"><img src="docs/screenshot-form.png" alt="The task form, with tags and subtasks" /></td>
+    <td width="66%"><img src="docs/screenshot-form.png" alt="The task form, with an assignee, tags and subtasks" /></td>
     <td><img src="docs/screenshot-phone.png" alt="The task board on a phone" /></td>
   </tr>
 </table>
@@ -72,8 +72,8 @@ src/app/
 ├── components/      # Pages, cards, forms, chart, header and footer
 ├── services/        # Tasks, theme, and reading saved tasks
 ├── shared/          # Load animation and safe access to storage
-├── data/            # Sample tasks for a first visit
-└── models/          # Task types and the overdue rule
+├── data/            # Sample tasks for a first visit, and the made-up team
+└── models/          # Task types, and what counts as overdue or due soon
 ```
 
 `CLAUDE.md` holds the coding conventions, for people and for AI assistants.
