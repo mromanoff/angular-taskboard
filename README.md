@@ -8,7 +8,7 @@ A Kanban board with an analytics dashboard, built with Angular 22, signals and T
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dashboard-dark.png" />
-  <img src="docs/screenshot-dashboard.png" alt="The dashboard: progress, tasks due next, open tasks by priority, an activity chart and how long tasks take" />
+  <img src="docs/screenshot-dashboard.png" alt="The dashboard: four numbers that link to their tasks, progress, tasks due next, open tasks by priority, an activity chart and how long tasks take" />
 </picture>
 
 <picture>
