@@ -110,24 +110,67 @@ h2 {
 
 .due {
   ol {
+    display: grid;
+    gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2px 16px;
-    padding: 9px 0;
-    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
   }
 
-  time {
+  mat-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    background: var(--muted);
+    border-radius: 11px;
     color: var(--ink-muted);
+    font-size: 19px;
+  }
 
-    &.overdue {
+  div {
+    display: grid;
+    gap: 2px;
+    line-height: 1.3;
+  }
+
+  strong,
+  time {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  span {
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+  }
+
+  .when {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .overdue {
+    mat-icon {
+      background: color-mix(in srgb, var(--overdue) 12%, transparent);
+      color: var(--overdue);
+    }
+
+    .when span {
       color: var(--overdue);
       font-weight: 600;
     }

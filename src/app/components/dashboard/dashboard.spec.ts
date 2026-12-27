@@ -76,15 +76,15 @@ describe('Dashboard', () => {
   it('lists open tasks by due date and flags the overdue ones', () => {
     removeAll();
     newTask({ title: 'Later', dueDate: daysFromNow(4) });
-    newTask({ title: 'Today', dueDate: daysFromNow(0) });
+    newTask({ title: 'Today', dueDate: daysFromNow(0), status: 'in-progress' });
     newTask({ title: 'Late', dueDate: daysFromNow(-1) });
     newTask({ title: 'Finished', dueDate: daysFromNow(-2), status: 'done' });
     newTask({ title: 'No date' });
 
-    expect(dashboard.dueNext().map((task) => [task.title, task.overdue])).toEqual([
-      ['Late', true],
-      ['Today', false],
-      ['Later', false],
+    expect(dashboard.dueNext().map((task) => [task.title, task.icon, task.dueIn])).toEqual([
+      ['Late', 'event_busy', '1 day overdue'],
+      ['Today', 'timelapse', 'today'],
+      ['Later', 'radio_button_unchecked', 'in 4 days'],
     ]);
   });
 
