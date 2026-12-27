@@ -2,85 +2,82 @@
 
 [![CI](https://github.com/mromanoff/angular-taskboard/actions/workflows/ci.yml/badge.svg)](https://github.com/mromanoff/angular-taskboard/actions/workflows/ci.yml)
 
-A Kanban task board built with Angular 22: signals, Signal Forms, standalone components and Angular Material. Tasks are saved in the browser, so there is no backend to run.
+A Kanban board with an analytics dashboard, built with Angular 22, signals and TypeScript. Tasks are saved in the browser, so there is no account to create and no backend to run.
 
-![Task board](docs/screenshot-board.png)
+**[Open the live demo](https://romanoff-taskboard.vercel.app)**
 
-![Analytics dashboard](docs/screenshot-dashboard.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dashboard-dark.png" />
+  <img src="docs/screenshot-dashboard.png" alt="The dashboard: progress, tasks due next, open tasks by priority, an activity chart and how long tasks take" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-board-dark.png" />
+  <img src="docs/screenshot-board.png" alt="The task board: cards in three columns, To do, In progress and Done, under a row of filters" />
+</picture>
 
 ## Features
 
-- **Kanban board**: drag tasks between To do, In progress and Done, or use the button on each card
-- **Tasks with detail**: priority, due date, tags, subtasks and comments, with progress shown on the card
-- **Search, filter and sort**: by text, priority, status, tags or overdue
-- **Dashboard**: overall progress, what is due next, open tasks by priority, an activity chart by week, month or year, and how many tasks were finished on time
-- **Light and dark themes**: follows the system setting and remembers your choice
-- **Works on phones and from the keyboard**
+- **Kanban board**: drag cards between columns, move them with the arrow keys, or use the button on each card. A deleted task can be brought back with Undo.
+- **Tasks with detail**: priority, due date, tags, subtasks and comments, with subtask progress on the card.
+- **Search, filter and sort**: by text, priority, status, tags or overdue.
+- **Dashboard**: overall progress, what is due next, open tasks by priority, activity by week, month or year, and how often tasks are finished on time.
+- **Light and dark themes**: follows the system until you pick one, then remembers your choice.
+- **Works on phones, from the keyboard and with reduced motion.**
 
-## Development Server
+<table>
+  <tr>
+    <td width="66%"><img src="docs/screenshot-form.png" alt="The task form, with tags and subtasks" /></td>
+    <td><img src="docs/screenshot-phone.png" alt="The task board on a phone" /></td>
+  </tr>
+</table>
 
-To start a local development server, run:
+## How it is built
+
+- **State in signals.** `TaskService` holds the tasks and filters, and everything on screen is derived from them with `computed()`. There is no state library.
+- **Signal Forms** for the task form, with validation and a question before unsaved changes are lost.
+- **Charts without a chart library.** The activity chart is SVG and CSS, and it can be read with the arrow keys and a screen reader.
+- **One set of design tokens.** Colors are CSS variables written with `light-dark()`, so both themes share the same rules. Angular Material components are restyled through their own Sass mixins.
+- **Storage that can fail.** Saved data is checked when it loads, open tabs stay in sync, and the app still works when the browser blocks storage.
+- **Small first load.** Pages and the task form load only when they are opened.
+
+## Run it locally
+
+You need Node.js 24.15 or newer (22.22.3 or newer in the 22 line also works).
 
 ```bash
+git clone https://github.com/mromanoff/angular-taskboard.git
+cd angular-taskboard
+npm ci
 npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Then open <http://localhost:4200>.
 
-## Building
-
-To build the project for production:
-
-```bash
-npm run build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. The production build is optimized for performance and speed.
-
-For development builds with file watching:
-
-```bash
-npm run watch
-```
-
-## Running Tests
-
-To execute unit tests with Vitest:
-
-```bash
-npm test
-```
-
-The project uses Vitest for fast, modern testing with comprehensive coverage reporting.
-
-## Linting
-
-ESLint checks the TypeScript and the templates, including accessibility rules:
-
-```bash
-npm run lint
-```
+| Command                     | What it does                                                |
+| --------------------------- | ----------------------------------------------------------- |
+| `npm start`                 | Development server that reloads on every change             |
+| `npm test`                  | Unit tests with Vitest, watching for changes                |
+| `npm test -- --watch=false` | The same tests, once                                        |
+| `npm run lint`              | ESLint for TypeScript and templates, accessibility included |
+| `npm run build`             | Production build in `dist/`                                 |
+| `npm run format`            | Prettier                                                    |
 
 GitHub Actions runs lint, tests and a production build on every pull request.
 
-## Technology Stack
-
-- **Angular 22**: Latest Angular framework with standalone components
-- **Angular Material**: Material Design components and theming
-- **Angular CDK**: Drag-and-drop functionality
-- **Signals and Signal Forms**: State management and the task form
-- **Vitest**: Modern, fast unit testing framework
-
-## Project Structure
+## Project structure
 
 ```
 src/app/
-├── components/      # UI components (board, card, task form, dashboard, chart, layout)
-├── services/        # Business logic (task service, theme service)
+├── components/      # Pages, cards, forms, chart, header and footer
+├── services/        # Tasks, theme, and reading saved tasks
+├── shared/          # Load animation and safe access to storage
 ├── data/            # Sample tasks for a first visit
 └── models/          # Task types and the overdue rule
 ```
 
-## Additional Resources
+`CLAUDE.md` holds the coding conventions, for people and for AI assistants.
 
-For more information on Angular development, visit the [Angular Documentation](https://angular.dev).
+## Credits
+
+The board and the activity chart are adapted from [PrequelUI Animate](https://prequeluianimate.terravidhal.me) (MIT), rebuilt in Angular.
