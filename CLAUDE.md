@@ -24,7 +24,7 @@ CI runs lint, tests and build on every pull request. Run all three before openin
 ## Things to know
 
 - Colors are CSS variables in `src/styles.scss`, written with `light-dark()`. Use those instead of fixed colors, and check both themes. The theme itself is `color-scheme` on `<html>`, set before the first paint by the script in `index.html` and afterwards by `ThemeService`.
-- Corners are variables there too (`--radius-panel`, `-card`, `-field`, `-pill`), and so is the `card-title` class for card and column titles. Restyle Material components there with its `*-overrides` mixins.
+- Corners are variables there too (`--radius-panel`, `-card`, `-field`, `-bar`, `-pill`), and so is the `card-title` class for card and column titles. Restyle Material components there with its `*-overrides` mixins.
 - Motion: `--ease-out` is the shared curve. `entrance()` in `src/app/shared` runs the dashboard's load animation once per page load; it moves the data, never the cards. Buttons get their press and hover timing in `src/styles.scss`, and hover styles go inside `@media (hover: hover)`.
 - `index.html` loads only the icons in use: add a new Material icon's name to its `icon_names` list.
 - Tasks are read from localStorage by `parseTasks()` in `src/app/services/saved-tasks.ts`, which turns saved dates into real `Date`s and fills in missing values. A new `Task` field has to be added there too, or it is lost on reload.

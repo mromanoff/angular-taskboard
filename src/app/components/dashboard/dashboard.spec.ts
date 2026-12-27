@@ -59,7 +59,8 @@ describe('Dashboard', () => {
   });
 
   it('fades the other statuses while one is pointed at', async () => {
-    const faded = () => [...el.querySelectorAll('.progress .faded')].map((item) => item.className);
+    const faded = () =>
+      [...el.querySelectorAll('.progress .faded')].map((item) => item.getAttribute('class'));
     const row = el.querySelector('.progress li.in-progress')!;
 
     row.dispatchEvent(new MouseEvent('mouseenter'));
@@ -69,6 +70,16 @@ describe('Dashboard', () => {
     row.dispatchEvent(new MouseEvent('mouseleave'));
     await fixture.whenStable();
     expect(faded()).toEqual([]);
+  });
+
+  it('splits the half circle between the statuses that have tasks', () => {
+    expect(dashboard.arcs().map((arc) => arc.status)).toEqual(['done', 'in-progress', 'todo']);
+    const last = dashboard.arcs()[2];
+    expect(last.start + last.length).toBeCloseTo(100);
+
+    removeAll();
+    newTask();
+    expect(dashboard.arcs()).toEqual([{ status: 'todo', start: 0, length: 100 }]);
   });
 
   it('rounds the completion rate', () => {

@@ -283,12 +283,8 @@ button {
   span {
     width: 30%;
     max-width: 18px;
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, var(--series) 45%, transparent),
-      var(--series)
-    );
-    border-radius: 4px 4px 0 0;
+    background: var(--series);
+    border-radius: var(--radius-bar);
     transform-origin: bottom;
     animation: grow 250ms calc(var(--index) * 10ms) var(--ease-out) backwards;
   }

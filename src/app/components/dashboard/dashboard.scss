@@ -36,22 +36,45 @@ h2 {
   }
 }
 
-// The whole board as a row of blocks, each as wide as its share of the tasks
+// The whole board as a half circle, split by each status's share of the tasks
 .progress {
-  .blocks {
-    display: flex;
-    gap: 5px;
-    height: 44px;
-    margin-bottom: 14px;
+  // In rem, so it grows with the text inside it
+  .half-circle {
+    position: relative;
+    container-type: inline-size;
+    width: 14rem;
+    max-width: 100%;
+    margin: 0 auto 12px;
+  }
 
-    div {
-      flex-basis: 0;
-      background: var(--status);
-      border-radius: 9px;
+  svg {
+    display: block;
+  }
+
+  g path {
+    fill: none;
+    stroke: var(--status);
+    // A little wider than the shape that clips it, so its edges stay clean
+    stroke-width: 30;
+  }
+
+  .headline {
+    position: absolute;
+    inset: auto 0 0;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    // Large text stops growing where it would run into the half circle
+    font-size: min(0.8125rem, 5.8cqi);
+    // Its box overlaps the half circle, which reacts to the pointer
+    pointer-events: none;
+
+    strong {
+      font-size: min(2.5rem, 17.9cqi);
     }
   }
 
-  .blocks div,
+  g path,
   li {
     transition: opacity 0.2s;
 
@@ -188,9 +211,9 @@ h2 {
   // The track, with the filled part inside it
   div {
     grid-column: 1 / -1;
-    height: 8px;
+    height: 24px;
     background: var(--muted);
-    border-radius: 4px;
+    border-radius: var(--radius-bar);
 
     div {
       background: var(--priority);
@@ -235,7 +258,7 @@ h2 {
       max-width: 120px;
       min-height: 6px;
       background: var(--bar);
-      border-radius: 7px;
+      border-radius: var(--radius-bar);
     }
 
     // Outlined as well as red, so it doesn't depend on seeing the color
@@ -321,7 +344,7 @@ h2 {
 // The data comes in once, on the first visit: each mark is uncovered from its own zero.
 // The cards and their text stay still. All of it ends within the 700ms of entrance.ts.
 .entering {
-  .blocks {
+  .half-circle svg {
     animation: from-left 700ms var(--ease-out);
   }
 

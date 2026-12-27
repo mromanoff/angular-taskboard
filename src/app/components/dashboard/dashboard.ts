@@ -11,6 +11,9 @@ import { daysBetween, Punctuality, taskPace } from './pace';
 
 const DUE_NEXT_LIMIT = 4;
 
+/** The space between two parts of the half circle, as a percentage of its length. */
+const ARC_GAP = 1;
+
 @Component({
   selector: 'app-dashboard',
   imports: [DatePipe, MatIconModule, RouterLink, StatsChart, TitleCasePipe],
@@ -35,7 +38,19 @@ export class Dashboard {
     ];
   });
 
-  /** The status under the pointer, in the blocks or in the list below them. */
+  /** The parts of the half circle, in percent of its length. Statuses without tasks have none. */
+  readonly arcs = computed(() => {
+    const parts = this.progress().filter((part) => part.count > 0);
+    const available = 100 - ARC_GAP * (parts.length - 1);
+    let start = 0;
+    return parts.map(({ status, count }) => {
+      const arc = { status, start, length: (count / this.stats().total) * available };
+      start += arc.length + ARC_GAP;
+      return arc;
+    });
+  });
+
+  /** The status under the pointer, in the half circle or in the list below it. */
   protected readonly highlighted = signal<TaskStatus | null>(null);
 
   readonly completionRate = computed(() => {

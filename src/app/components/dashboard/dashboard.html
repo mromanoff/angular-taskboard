@@ -6,22 +6,33 @@
   <div class="panels" [class.entering]="entrance() < 1">
     <section class="progress" aria-labelledby="progress-title">
       <h2 class="card-title" id="progress-title">Progress</h2>
-      <p class="headline">
-        <strong>{{ countUp(completionRate(), entrance()) }}%</strong>
-        {{ stats().done }} of {{ stats().total }} tasks done
-      </p>
-      <div class="blocks" aria-hidden="true">
-        @for (part of progress(); track part.status) {
-          @if (part.count > 0) {
-            <div
-              [class]="part.status"
-              [class.faded]="isFaded(part.status)"
-              [style.flex-grow]="part.count"
-              (mouseenter)="highlighted.set(part.status)"
-              (mouseleave)="highlighted.set(null)"
-            ></div>
-          }
-        }
+      <div class="half-circle">
+        <svg viewBox="0 0 224 112" aria-hidden="true">
+          <!-- The whole shape, rounded only at its two ends. The cuts between the parts stay straight. -->
+          <clipPath id="half-circle-ends">
+            <path
+              d="M7 112A7 7 0 0 1 .2 105A112 112 0 0 1 223.8 105A7 7 0 0 1 217 112H203A7 7 0 0 1 195.7 105A84 84 0 0 0 28.3 105A7 7 0 0 1 21 112Z"
+            />
+          </clipPath>
+          <g clip-path="url(#half-circle-ends)">
+            @for (arc of arcs(); track arc.status) {
+              <path
+                d="M14 112A98 98 0 0 1 210 112"
+                pathLength="100"
+                [class]="arc.status"
+                [class.faded]="isFaded(arc.status)"
+                [attr.stroke-dasharray]="arc.length + ' 100'"
+                [attr.stroke-dashoffset]="-arc.start"
+                (mouseenter)="highlighted.set(arc.status)"
+                (mouseleave)="highlighted.set(null)"
+              />
+            }
+          </g>
+        </svg>
+        <p class="headline">
+          <strong>{{ countUp(completionRate(), entrance()) }}%</strong>
+          {{ stats().done }} of {{ stats().total }} tasks done
+        </p>
       </div>
       <ul>
         @for (part of progress(); track part.status) {
