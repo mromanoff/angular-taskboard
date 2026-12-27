@@ -6,6 +6,7 @@ import { isOverdue, TaskPriority, TaskStatus } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
 import { StatsChart } from '../stats-chart/stats-chart';
 import { activityPeriods } from './activity';
+import { daysBetween, Punctuality, taskPace } from './pace';
 
 const DUE_NEXT_LIMIT = 4;
 
@@ -59,6 +60,20 @@ export class Dashboard {
 
   readonly activity = computed(() => activityPeriods(this.taskService.tasks()));
 
+  readonly pace = computed(() => taskPace(this.taskService.tasks()));
+
+  /** Names the colors of the bars, leaving out the ones no bar has. */
+  protected readonly paceLegend = computed(() => {
+    const labels: [Punctuality, string][] = [
+      ['on-time', 'On time'],
+      ['late', 'Late'],
+      ['no-date', 'No due date'],
+    ];
+    return labels
+      .map(([id, label]) => ({ id, label }))
+      .filter(({ id }) => this.pace().bars.some((bar) => bar.punctuality === id));
+  });
+
   readonly openByPriority = computed(() => {
     const open = this.taskService.tasks().filter((task) => task.status !== 'done');
     const row = (priority: TaskPriority, label: string) => {
@@ -76,11 +91,7 @@ export class Dashboard {
 
 /** How far off a due date is, in whole days: "2 days overdue", "today", "in 3 days". */
 function dueIn(date: Date): string {
-  const midnight = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate());
-  // Rounded, because the day the clocks change isn't 24 hours long
-  const days = Math.round(
-    (midnight(date).getTime() - midnight(new Date()).getTime()) / (24 * 60 * 60 * 1000),
-  );
+  const days = daysBetween(new Date(), date);
   if (days < 0) return `${-days} ${days === -1 ? 'day' : 'days'} overdue`;
   return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(days, 'day');
 }

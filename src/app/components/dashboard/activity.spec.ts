@@ -17,7 +17,7 @@ describe('activityPeriods', () => {
   it('puts the sample tasks on the days they were created and completed', () => {
     const [[created, completed]] = values(createSampleTasks(now));
     expect(created).toEqual([1, 1, 2, 1, 1, 1, 1]);
-    expect(completed).toEqual([0, 0, 1, 0, 1, 0, 0]);
+    expect(completed).toEqual([1, 0, 1, 0, 1, 0, 0]);
   });
 
   it('labels each point', () => {

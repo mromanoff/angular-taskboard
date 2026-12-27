@@ -39,9 +39,23 @@ describe('Dashboard', () => {
   const removeAll = () => service.getAllTasks().forEach((task) => service.deleteTask(task.id));
 
   it('sums up the sample board', () => {
-    expect(el.querySelector('.progress p')?.textContent).toMatch(/25%\s+2 of 8 tasks done/);
-    expect(dashboard.completionRate()).toBe(25);
-    expect(dashboard.progress().map((part) => part.count)).toEqual([2, 1, 5]);
+    expect(el.querySelector('.progress p')?.textContent).toMatch(/57%\s+8 of 14 tasks done/);
+    expect(dashboard.completionRate()).toBe(57);
+    expect(dashboard.progress().map((part) => part.count)).toEqual([8, 1, 5]);
+  });
+
+  it('shows how many tasks were finished on time', async () => {
+    const card = el.querySelector('.pace')!;
+    expect(card.querySelector('.headline')?.textContent).toMatch(/75%\s+finished on time/);
+    expect(card.querySelectorAll('.bars li')).toHaveLength(8);
+    expect(card.querySelectorAll('.bars .late')).toHaveLength(2);
+
+    removeAll();
+    newTask({ title: 'Only one' });
+    await fixture.whenStable();
+    expect(card.querySelector('.bars')).toBeNull();
+    expect(card.textContent).toContain('Finish a task');
+    expect(card.querySelector('dl')?.textContent).toMatch(/Only one\s*Under a day/);
   });
 
   it('fades the other statuses while one is pointed at', async () => {
@@ -90,10 +104,10 @@ describe('Dashboard', () => {
 
   it('updates the activity chart when a task is completed', async () => {
     const headline = () => el.querySelector('app-stats-chart .headline strong')?.textContent;
-    expect(headline()).toBe('2');
+    expect(headline()).toBe('3');
     service.updateTaskStatus('task-3', 'done');
     await fixture.whenStable();
-    expect(headline()).toBe('3');
+    expect(headline()).toBe('4');
     expect(dashboard.activity()[0].series[1].values.at(-1)).toBe(1);
   });
 
