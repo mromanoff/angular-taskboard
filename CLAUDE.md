@@ -24,6 +24,7 @@ CI runs lint, tests and build on every pull request. Run all three before openin
 ## Things to know
 
 - Colors are CSS variables in `src/styles.scss`, written with `light-dark()`. Use those instead of fixed colors, and check both themes.
+- Corners are variables there too (`--radius-panel`, `-card`, `-field`, `-pill`), and so is the `card-title` class for card and column titles. Restyle Material components there with its `*-overrides` mixins.
 - Dates loaded from localStorage are strings, even though `Task` types them as `Date`. Wrap them in `new Date()` before use.
 - `completedAt` is set only by `TaskService` when a task's status changes.
 - Merging to `main` deploys to production on Vercel.

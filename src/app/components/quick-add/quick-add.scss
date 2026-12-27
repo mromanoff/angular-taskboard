@@ -11,10 +11,10 @@ form {
 input {
   flex: 1 1 100%;
   min-width: 0;
-  padding: 9px 10px;
+  padding: 9px 14px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-field);
   color: var(--ink);
   font: inherit;
   // Anything smaller makes iPhones zoom in when the field is focused
@@ -31,10 +31,10 @@ button {
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  padding: 0 10px;
+  padding: 0 14px;
   background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-pill);
   color: var(--ink-muted);
   font: inherit;
   font-size: 0.8125rem;
@@ -47,8 +47,8 @@ button {
   }
 
   &.submit {
-    background: var(--ink);
-    color: var(--surface);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 }
 

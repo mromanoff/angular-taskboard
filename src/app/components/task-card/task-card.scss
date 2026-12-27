@@ -6,9 +6,10 @@
   flex-direction: column;
   gap: 8px;
   box-sizing: border-box;
-  padding: 12px;
+  padding: 14px;
   background: var(--card);
-  border: 1px solid var(--line);
+  // Shows on hover, and in high-contrast modes
+  border: 1px solid transparent;
   border-radius: var(--radius-card);
   cursor: grab;
 }
@@ -28,7 +29,7 @@ p {
 
 h3 {
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -56,8 +57,8 @@ h3 {
 
 .priority,
 .tags li {
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
@@ -108,7 +109,7 @@ h3 {
 button {
   background: transparent;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   color: var(--ink-muted);
   font: inherit;
   cursor: pointer;
@@ -168,6 +169,7 @@ mat-icon {
   }
 }
 
+// The color comes from the column. A card being dragged is outside it, so it needs a fallback.
 .subtasks {
   display: flex;
   align-items: center;
@@ -178,10 +180,10 @@ mat-icon {
   progress {
     flex: 1;
     min-width: 0;
-    height: 4px;
+    height: 8px;
     appearance: none;
     border: 0;
-    border-radius: 2px;
+    border-radius: 4px;
     overflow: hidden;
     background: var(--muted);
 
@@ -190,11 +192,13 @@ mat-icon {
     }
 
     &::-webkit-progress-value {
-      background: var(--ink);
+      background: var(--status, var(--in-progress));
+      border-radius: 4px;
     }
 
     &::-moz-progress-bar {
-      background: var(--ink);
+      background: var(--status, var(--in-progress));
+      border-radius: 4px;
     }
   }
 }
@@ -221,15 +225,21 @@ mat-icon {
 
 .steps {
   display: flex;
-  margin: 0 -6px -4px auto;
+  gap: 4px;
+  margin-left: auto;
 
   button {
     min-height: 28px;
-    padding: 0 8px;
+    padding: 0 12px;
     font-weight: 500;
   }
 
   button:last-child {
+    background: var(--muted);
     color: var(--ink);
+
+    &:hover {
+      background: color-mix(in srgb, var(--ink) 16%, var(--card));
+    }
   }
 }
