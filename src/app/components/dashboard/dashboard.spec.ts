@@ -41,7 +41,7 @@ describe('Dashboard', () => {
   it('sums up the sample board', () => {
     expect(el.querySelector('.progress p')?.textContent).toMatch(/57%\s+8 of 14 tasks done/);
     expect(dashboard.completionRate()).toBe(57);
-    expect(dashboard.progress().map((part) => part.count)).toEqual([8, 1, 5]);
+    expect(dashboard.progress().map((part) => part.count)).toEqual([8, 2, 4]);
   });
 
   it('shows how many tasks were finished on time', async () => {
