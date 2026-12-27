@@ -1,3 +1,10 @@
+// Pushes the footer to the bottom of the window on a short page
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 // Stays in view while the page scrolls under it
 header {
   position: sticky;
@@ -116,7 +123,10 @@ nav {
 }
 
 main {
+  flex: 1;
+  width: 100%;
   max-width: 1440px;
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 24px 24px 48px;
 }
