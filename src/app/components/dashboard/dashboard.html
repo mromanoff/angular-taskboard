@@ -42,11 +42,16 @@
       @if (dueNext().length > 0) {
         <ol>
           @for (task of dueNext(); track task.id) {
-            <li>
-              <span>{{ task.title }}</span>
-              <time [class.overdue]="task.overdue">
-                {{ task.overdue ? 'Overdue since ' : '' }}{{ task.dueDate | date: 'EEE, MMM d' }}
-              </time>
+            <li [class.overdue]="task.overdue">
+              <mat-icon aria-hidden="true">{{ task.icon }}</mat-icon>
+              <div>
+                <strong>{{ task.title }}</strong>
+                <span>{{ task.statusLabel }} · {{ task.priority | titlecase }} priority</span>
+              </div>
+              <div class="when">
+                <time>{{ task.dueDate | date: 'EEE, MMM d' }}</time>
+                <span>{{ task.dueIn }}</span>
+              </div>
             </li>
           }
         </ol>
