@@ -19,11 +19,7 @@ import { Task, TaskPriority, TaskStatus } from '../../models/task.model';
 import { SortOption, TaskService } from '../../services/task.service';
 import { QuickAdd } from '../quick-add/quick-add';
 import { TaskCard } from '../task-card/task-card';
-import {
-  TaskFormDialog,
-  TaskFormDialogData,
-  TaskFormResult,
-} from '../task-form-dialog/task-form-dialog';
+import { openTaskForm } from '../task-form-dialog/task-form-dialog';
 
 interface Column {
   status: TaskStatus;
@@ -133,12 +129,8 @@ export class Tasks {
     }
   }
 
-  openAddTaskDialog(): void {
-    this.openDialog({ mode: 'create' }, (result) => this.taskService.addTask(result));
-  }
-
   openEditTaskDialog(task: Task): void {
-    this.openDialog({ mode: 'edit', task }, (result) =>
+    openTaskForm(this.dialog, { mode: 'edit', task }, (result) =>
       this.taskService.updateTask(task.id, result),
     );
   }
@@ -173,18 +165,5 @@ export class Tasks {
 
   private columnTitle(status: TaskStatus): string {
     return this.columns().find((column) => column.status === status)!.title;
-  }
-
-  private openDialog(data: TaskFormDialogData, save: (result: TaskFormResult) => void): void {
-    this.dialog
-      .open<TaskFormDialog, TaskFormDialogData, TaskFormResult>(TaskFormDialog, {
-        width: '640px',
-        maxWidth: '94vw',
-        data,
-      })
-      .afterClosed()
-      .subscribe((result) => {
-        if (result) save(result);
-      });
   }
 }

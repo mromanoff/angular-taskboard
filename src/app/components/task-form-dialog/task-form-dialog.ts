@@ -7,7 +7,12 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -142,4 +147,22 @@ export class TaskFormDialog {
   deleteComment(id: string): void {
     this.comments.update((comments) => comments.filter((c) => c.id !== id));
   }
+}
+
+/** Opens the form and hands over the result when it is saved. */
+export function openTaskForm(
+  dialog: MatDialog,
+  data: TaskFormDialogData,
+  save: (result: TaskFormResult) => void,
+): void {
+  dialog
+    .open<TaskFormDialog, TaskFormDialogData, TaskFormResult>(TaskFormDialog, {
+      width: '640px',
+      maxWidth: '94vw',
+      data,
+    })
+    .afterClosed()
+    .subscribe((result) => {
+      if (result) save(result);
+    });
 }

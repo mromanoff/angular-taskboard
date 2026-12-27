@@ -19,10 +19,6 @@
         {{ filterOverdue() ? 'Showing overdue only' : stats().overdue + ' overdue' }}
       </button>
     }
-    <button class="add" mat-flat-button (click)="openAddTaskDialog()">
-      <mat-icon>add</mat-icon>
-      Add task
-    </button>
   </div>
 
   <div class="filter-bar" role="search">
