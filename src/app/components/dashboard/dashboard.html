@@ -3,26 +3,32 @@
 @if (stats().total === 0) {
   <p class="empty">There are no tasks yet. <a routerLink="/tasks">Add your first task</a></p>
 } @else {
+  <ul class="numbers">
+    @for (card of numbers(); track card.id) {
+      <li [class]="card.id" [class.late]="card.id === 'overdue' && card.count > 0">
+        <a routerLink="/tasks" (click)="showOnly(card)">
+          <span class="label">{{ card.label }}</span>
+          <mat-icon aria-hidden="true">north_east</mat-icon>
+          <strong>{{ countUp(card.count, entrance()) }}</strong>
+          <span class="note">{{ card.note }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+
   <div class="panels" [class.entering]="entrance() < 1">
     <section class="progress" aria-labelledby="progress-title">
       <h2 class="card-title" id="progress-title">Progress</h2>
-      <p class="headline">
-        <strong>{{ countUp(completionRate(), entrance()) }}%</strong>
-        {{ stats().done }} of {{ stats().total }} tasks done
-      </p>
-      <div class="blocks" aria-hidden="true">
-        @for (part of progress(); track part.status) {
-          @if (part.count > 0) {
-            <div
-              [class]="part.status"
-              [class.faded]="isFaded(part.status)"
-              [style.flex-grow]="part.count"
-              (mouseenter)="highlighted.set(part.status)"
-              (mouseleave)="highlighted.set(null)"
-            ></div>
-          }
-        }
-      </div>
+      <app-progress-gauge
+        [parts]="gaugeParts()"
+        [entrance]="entrance()"
+        [(highlighted)]="highlighted"
+      >
+        <p class="headline">
+          <strong>{{ countUp(completionRate(), entrance()) }}%</strong>
+          {{ stats().done }} of {{ stats().total }} tasks done
+        </p>
+      </app-progress-gauge>
       <ul>
         @for (part of progress(); track part.status) {
           <li
@@ -67,7 +73,9 @@
           <li [style.--priority]="'var(--' + row.priority + ')'" [style.--index]="$index">
             <span>{{ row.label }}</span>
             <strong>{{ row.count }}</strong>
-            <div aria-hidden="true"><div [style.width.%]="row.share"></div></div>
+            <div aria-hidden="true">
+              <div [style.width.%]="row.share" [style.min-width.px]="row.count ? 30 : 0"></div>
+            </div>
           </li>
         }
       </ul>

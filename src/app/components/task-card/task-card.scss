@@ -8,9 +8,9 @@
   box-sizing: border-box;
   padding: 14px;
   background: var(--card);
-  // Shows on hover, and in high-contrast modes
-  border: 1px solid transparent;
+  border: 1px solid var(--card-line);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
   cursor: grab;
   transition: border-color 150ms ease;
 }

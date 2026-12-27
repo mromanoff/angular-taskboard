@@ -28,7 +28,9 @@ describe('Dashboard', () => {
 
   beforeEach(async () => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'tasks', children: [] }])],
+    });
     service = TestBed.inject(TaskService);
     fixture = TestBed.createComponent(Dashboard);
     dashboard = fixture.componentInstance;
@@ -42,6 +44,36 @@ describe('Dashboard', () => {
     expect(el.querySelector('.progress p')?.textContent).toMatch(/57%\s+8 of 14 tasks done/);
     expect(dashboard.completionRate()).toBe(57);
     expect(dashboard.progress().map((part) => part.count)).toEqual([8, 2, 4]);
+  });
+
+  it('shows what needs attention, and opens the board with those tasks', async () => {
+    const cards = [...el.querySelectorAll<HTMLAnchorElement>('.numbers a')];
+    const text = (selector: string) =>
+      cards.map((card) => card.querySelector(selector)?.textContent?.trim());
+    expect(text('strong')).toEqual(['6', '2', '4', '1']);
+    expect(text('.note')).toEqual([
+      '2 in progress, 4 to do',
+      'Oldest added 4 days ago',
+      'Next one is tomorrow',
+      '1 day late',
+    ]);
+
+    // A filter left on from before must not hide any of them
+    service.setSearchQuery('nothing matches this');
+    const shown = cards.map((card) => {
+      card.click();
+      return Object.values(service.tasksByStatus()).flat().length;
+    });
+    expect(shown).toEqual([6, 2, 4, 1]);
+    await fixture.whenStable();
+  });
+
+  it('says so when nothing needs attention', async () => {
+    removeAll();
+    newTask({ status: 'done', dueDate: daysFromNow(-3) });
+    await fixture.whenStable();
+    const notes = [...el.querySelectorAll('.numbers .note')].map((note) => note.textContent);
+    expect(notes).toEqual(['All done', 'Nothing started', 'Nothing coming up', 'Nothing is late']);
   });
 
   it('shows how many tasks were finished on time', async () => {
@@ -59,12 +91,13 @@ describe('Dashboard', () => {
   });
 
   it('fades the other statuses while one is pointed at', async () => {
-    const faded = () => [...el.querySelectorAll('.progress .faded')].map((item) => item.className);
+    const faded = () =>
+      [...el.querySelectorAll('.progress .faded')].map((item) => item.getAttribute('class'));
     const row = el.querySelector('.progress li.in-progress')!;
 
     row.dispatchEvent(new MouseEvent('mouseenter'));
     await fixture.whenStable();
-    expect(faded()).toEqual(['done faded', 'todo faded', 'done faded', 'todo faded']);
+    expect(faded()).toEqual(['part faded', 'part faded', 'done faded', 'todo faded']);
 
     row.dispatchEvent(new MouseEvent('mouseleave'));
     await fixture.whenStable();

@@ -217,7 +217,7 @@ describe('TaskService', () => {
     });
 
     it('should filter overdue tasks', () => {
-      service.setFilterOverdue(true);
+      service.setFilterDue('overdue');
       const tasksByStatus = service.tasksByStatus();
       const allTasks = [...tasksByStatus.todo, ...tasksByStatus.inProgress, ...tasksByStatus.done];
 
@@ -229,17 +229,27 @@ describe('TaskService', () => {
       });
     });
 
+    it('should filter open tasks', () => {
+      service.setFilterStatus('open');
+      const { todo, inProgress, done } = service.tasksByStatus();
+      expect([todo.length, inProgress.length, done.length]).toEqual([
+        service.taskStats().todo,
+        service.taskStats().inProgress,
+        0,
+      ]);
+    });
+
     it('should clear all filters', () => {
       service.setFilterPriority('high');
       service.setFilterStatus('done');
-      service.setFilterOverdue(true);
+      service.setFilterDue('overdue');
       service.setSearchQuery('test');
 
       service.clearFilters();
 
       expect(service.filterPriority()).toBe('all');
       expect(service.filterStatus()).toBe('all');
-      expect(service.filterOverdue()).toBe(false);
+      expect(service.filterDue()).toBe('all');
       expect(service.searchQuery()).toBe('');
     });
   });

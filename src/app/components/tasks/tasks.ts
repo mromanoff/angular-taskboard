@@ -18,7 +18,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Task, TaskPriority, TaskStatus } from '../../models/task.model';
-import { SortOption, TaskService } from '../../services/task.service';
+import { DueFilter, SortOption, StatusFilter, TaskService } from '../../services/task.service';
 import { QuickAdd } from '../quick-add/quick-add';
 import { TaskCard } from '../task-card/task-card';
 import { openTaskForm } from '../task-form-dialog/task-form-dialog';
@@ -64,7 +64,7 @@ export class Tasks {
   protected readonly stats = this.taskService.taskStats;
   protected readonly filterPriority = this.taskService.filterPriority;
   protected readonly filterStatus = this.taskService.filterStatus;
-  protected readonly filterOverdue = this.taskService.filterOverdue;
+  protected readonly filterDue = this.taskService.filterDue;
   protected readonly filterTags = this.taskService.filterTags;
   protected readonly sortOption = this.taskService.sortOption;
   protected readonly searchQuery = this.taskService.searchQuery;
@@ -181,8 +181,12 @@ export class Tasks {
     this.taskService.setFilterPriority(priority);
   }
 
-  setStatus(status: TaskStatus | 'all'): void {
+  setStatus(status: StatusFilter): void {
     this.taskService.setFilterStatus(status);
+  }
+
+  setDue(due: DueFilter): void {
+    this.taskService.setFilterDue(due);
   }
 
   setTags(tags: string[]): void {
@@ -198,7 +202,7 @@ export class Tasks {
   }
 
   toggleOverdue(): void {
-    this.taskService.setFilterOverdue(!this.filterOverdue());
+    this.setDue(this.filterDue() === 'overdue' ? 'all' : 'overdue');
   }
 
   clearFilters(): void {

@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use '../../shared/stripes' as *;
 
 .heading {
   display: flex;
@@ -30,7 +31,7 @@
 .overdue-toggle {
   flex: none;
   padding: 7px 14px;
-  background: color-mix(in srgb, var(--overdue) 12%, transparent);
+  background: color-mix(in srgb, var(--overdue) 12%, light-dark(var(--surface), transparent));
   border: 0;
   border-radius: var(--radius-pill);
   color: var(--overdue);
@@ -165,6 +166,10 @@
     height: 8px;
     background: var(--status);
     border-radius: 50%;
+  }
+
+  &.todo .dot {
+    @include todo-dot;
   }
 
   .count {
