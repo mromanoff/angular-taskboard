@@ -60,11 +60,6 @@ describe('taskPace', () => {
       oldestOpen: null,
     });
   });
-
-  it('reads dates that localStorage turned into strings', () => {
-    const stored: Task[] = JSON.parse(JSON.stringify(createSampleTasks(now)));
-    expect(taskPace(stored, now)).toEqual(taskPace(createSampleTasks(now), now));
-  });
 });
 
 describe('daysBetween', () => {

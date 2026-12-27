@@ -22,11 +22,11 @@ import { Logo } from '../logo/logo';
   styleUrl: './layout.scss',
 })
 export class Layout {
-  private themeService = inject(ThemeService);
-  private taskService = inject(TaskService);
-  private injector = inject(Injector);
+  private readonly themeService = inject(ThemeService);
+  private readonly taskService = inject(TaskService);
+  private readonly injector = inject(Injector);
 
-  theme = this.themeService.theme;
+  protected readonly theme = this.themeService.theme;
 
   toggleTheme(): void {
     this.themeService.toggleTheme();

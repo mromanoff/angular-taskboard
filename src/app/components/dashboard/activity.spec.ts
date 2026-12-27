@@ -47,9 +47,4 @@ describe('activityPeriods', () => {
     );
     expect([week.value, week.change]).toEqual([1, -1]);
   });
-
-  it('reads dates that localStorage turned into strings', () => {
-    const stored: Task[] = JSON.parse(JSON.stringify(createSampleTasks(now)));
-    expect(values(stored)).toEqual(values(createSampleTasks(now)));
-  });
 });

@@ -1,6 +1,8 @@
-import { Injectable, signal, computed, effect } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { createSampleTasks } from '../data/sample-tasks';
-import { isOverdue, Task, TaskStatus, TaskPriority, Subtask, Comment } from '../models/task.model';
+import { isOverdue, Task, TaskPriority, TaskStatus } from '../models/task.model';
+import { readStorage, writeStorage } from '../shared/storage';
+import { parseTasks } from './saved-tasks';
 
 export type SortOption =
   | 'priority-desc'
@@ -18,23 +20,38 @@ const STORAGE_KEY = 'angular-taskboard-tasks-v3';
   providedIn: 'root',
 })
 export class TaskService {
-  private tasksSignal = signal<Task[]>(this.getInitialTasks());
+  /** The list as storage has it. Only a list that differs from it is saved. */
+  private savedTasks = parseTasks(readStorage(STORAGE_KEY));
+
+  // An empty list was emptied by the visitor, so only a missing one gets the samples
+  private readonly tasksSignal = signal<Task[]>(this.savedTasks ?? createSampleTasks());
 
   constructor() {
-    // Automatically save tasks to localStorage whenever they change
     effect(() => {
       const tasks = this.tasksSignal();
-      this.saveToLocalStorage(tasks);
+      if (tasks === this.savedTasks) return;
+      writeStorage(STORAGE_KEY, JSON.stringify(tasks));
+      this.savedTasks = tasks;
     });
+
+    // Runs when another tab saves. Without it, the next change here would undo the one made there.
+    const onStorage = (event: StorageEvent) => {
+      const tasks = event.key === STORAGE_KEY ? parseTasks(event.newValue) : null;
+      if (!tasks) return;
+      this.savedTasks = tasks;
+      this.tasksSignal.set(tasks);
+    };
+    window.addEventListener('storage', onStorage);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('storage', onStorage));
   }
 
   // Filter and sort state
-  private filterPrioritySignal = signal<TaskPriority | 'all'>('all');
-  private filterStatusSignal = signal<TaskStatus | 'all'>('all');
-  private filterOverdueSignal = signal<boolean>(false);
-  private filterTagsSignal = signal<string[]>([]);
-  private sortOptionSignal = signal<SortOption>('priority-desc');
-  private searchQuerySignal = signal<string>('');
+  private readonly filterPrioritySignal = signal<TaskPriority | 'all'>('all');
+  private readonly filterStatusSignal = signal<TaskStatus | 'all'>('all');
+  private readonly filterOverdueSignal = signal<boolean>(false);
+  private readonly filterTagsSignal = signal<string[]>([]);
+  private readonly sortOptionSignal = signal<SortOption>('priority-desc');
+  private readonly searchQuerySignal = signal<string>('');
 
   readonly tasks = this.tasksSignal.asReadonly();
   readonly filterPriority = this.filterPrioritySignal.asReadonly();
@@ -57,7 +74,7 @@ export class TaskService {
   );
 
   // Filtered and sorted tasks
-  private filteredAndSortedTasks = computed(() => {
+  private readonly filteredAndSortedTasks = computed(() => {
     let tasks = this.tasksSignal();
     const filterPriority = this.filterPrioritySignal();
     const filterStatus = this.filterStatusSignal();
@@ -108,27 +125,21 @@ export class TaskService {
         break;
       case 'due-date-asc':
         sortedTasks.sort((a, b) => {
-          if (!a.dueDate) return 1;
-          if (!b.dueDate) return -1;
-          return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
+          if (!a.dueDate || !b.dueDate) return Number(!a.dueDate) - Number(!b.dueDate);
+          return a.dueDate.getTime() - b.dueDate.getTime();
         });
         break;
       case 'due-date-desc':
         sortedTasks.sort((a, b) => {
-          if (!a.dueDate) return 1;
-          if (!b.dueDate) return -1;
-          return new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime();
+          if (!a.dueDate || !b.dueDate) return Number(!a.dueDate) - Number(!b.dueDate);
+          return b.dueDate.getTime() - a.dueDate.getTime();
         });
         break;
       case 'created-asc':
-        sortedTasks.sort(
-          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-        );
+        sortedTasks.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
         break;
       case 'created-desc':
-        sortedTasks.sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        );
+        sortedTasks.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
         break;
     }
 
@@ -159,10 +170,6 @@ export class TaskService {
     return this.tasksSignal();
   }
 
-  getTaskById(id: string): Task | undefined {
-    return this.tasksSignal().find((task) => task.id === id);
-  }
-
   addTask(taskData: Omit<Task, 'id' | 'createdAt' | 'completedAt'>): Task {
     const newTask: Task = {
       title: taskData.title,
@@ -173,7 +180,7 @@ export class TaskService {
       tags: taskData.tags || [],
       subtasks: taskData.subtasks || [],
       comments: taskData.comments || [],
-      id: this.generateId(),
+      id: crypto.randomUUID(),
       createdAt: new Date(),
       completedAt: taskData.status === 'done' ? new Date() : null,
     };
@@ -204,10 +211,8 @@ export class TaskService {
     return updatedTask;
   }
 
-  deleteTask(id: string): boolean {
-    const initialLength = this.tasksSignal().length;
+  deleteTask(id: string): void {
     this.tasksSignal.update((tasks) => tasks.filter((task) => task.id !== id));
-    return this.tasksSignal().length < initialLength;
   }
 
   /** Puts a deleted task back where it was. */
@@ -260,108 +265,4 @@ export class TaskService {
     });
     return Array.from(tagSet).sort();
   });
-
-  // Subtask management
-  addSubtask(taskId: string, title: string): Subtask | undefined {
-    const task = this.getTaskById(taskId);
-    if (!task) return undefined;
-
-    const newSubtask: Subtask = {
-      id: this.generateId(),
-      title,
-      completed: false,
-      createdAt: new Date(),
-    };
-
-    this.updateTask(taskId, {
-      subtasks: [...(task.subtasks || []), newSubtask],
-    });
-
-    return newSubtask;
-  }
-
-  toggleSubtask(taskId: string, subtaskId: string): boolean {
-    const task = this.getTaskById(taskId);
-    if (!task || !task.subtasks) return false;
-
-    const updatedSubtasks = task.subtasks.map((subtask) =>
-      subtask.id === subtaskId ? { ...subtask, completed: !subtask.completed } : subtask,
-    );
-
-    this.updateTask(taskId, { subtasks: updatedSubtasks });
-    return true;
-  }
-
-  deleteSubtask(taskId: string, subtaskId: string): boolean {
-    const task = this.getTaskById(taskId);
-    if (!task || !task.subtasks) return false;
-
-    const updatedSubtasks = task.subtasks.filter((subtask) => subtask.id !== subtaskId);
-    this.updateTask(taskId, { subtasks: updatedSubtasks });
-    return true;
-  }
-
-  // Comment management
-  addComment(taskId: string, text: string, author = 'User'): Comment | undefined {
-    const task = this.getTaskById(taskId);
-    if (!task) return undefined;
-
-    const newComment: Comment = {
-      id: this.generateId(),
-      text,
-      author,
-      createdAt: new Date(),
-    };
-
-    this.updateTask(taskId, {
-      comments: [...(task.comments || []), newComment],
-    });
-
-    return newComment;
-  }
-
-  deleteComment(taskId: string, commentId: string): boolean {
-    const task = this.getTaskById(taskId);
-    if (!task || !task.comments) return false;
-
-    const updatedComments = task.comments.filter((comment) => comment.id !== commentId);
-    this.updateTask(taskId, { comments: updatedComments });
-    return true;
-  }
-
-  private generateId(): string {
-    return `task-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  }
-
-  private saveToLocalStorage(tasks: Task[]): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    } catch (error) {
-      console.error('Error saving tasks to localStorage:', error);
-    }
-  }
-
-  private loadFromLocalStorage(): Task[] | null {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) {
-        return null;
-      }
-      return JSON.parse(stored);
-    } catch (error) {
-      console.error('Error loading tasks from localStorage:', error);
-      return null;
-    }
-  }
-
-  private getInitialTasks(): Task[] {
-    // Try to load from localStorage first
-    const storedTasks = this.loadFromLocalStorage();
-    if (storedTasks && storedTasks.length > 0) {
-      return storedTasks;
-    }
-
-    // Return sample tasks if nothing in localStorage
-    return createSampleTasks();
-  }
 }

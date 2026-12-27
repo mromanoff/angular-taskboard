@@ -27,6 +27,7 @@ CI runs lint, tests and build on every pull request. Run all three before openin
 - Corners are variables there too (`--radius-panel`, `-card`, `-field`, `-pill`), and so is the `card-title` class for card and column titles. Restyle Material components there with its `*-overrides` mixins.
 - Motion: `--ease-out` is the shared curve. `entrance()` in `src/app/shared` runs the dashboard's load animation once per page load; it moves the data, never the cards. Buttons get their press and hover timing in `src/styles.scss`, and hover styles go inside `@media (hover: hover)`.
 - `index.html` loads only the icons in use: add a new Material icon's name to its `icon_names` list.
-- Dates loaded from localStorage are strings, even though `Task` types them as `Date`. Wrap them in `new Date()` before use.
+- Tasks are read from localStorage by `parseTasks()` in `src/app/services/saved-tasks.ts`, which turns saved dates into real `Date`s and fills in missing values. A new `Task` field has to be added there too, or it is lost on reload.
+- Use `readStorage()` and `writeStorage()` from `src/app/shared` instead of `localStorage`, which throws when the browser blocks it.
 - `completedAt` is set only by `TaskService` when a task's status changes.
 - Merging to `main` deploys to production on Vercel.

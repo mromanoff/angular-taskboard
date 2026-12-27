@@ -4,6 +4,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -49,12 +50,13 @@ interface Column {
   styleUrl: './tasks.scss',
 })
 export class Tasks {
-  private taskService = inject(TaskService);
-  private dialog = inject(MatDialog);
-  private snackBar = inject(MatSnackBar);
-  private announcer = inject(LiveAnnouncer);
-  private injector = inject(Injector);
-  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly taskService = inject(TaskService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly announcer = inject(LiveAnnouncer);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Fingers wait a moment before a drag starts, so a swipe still scrolls the page. */
   protected readonly dragDelay = { touch: 200, mouse: 0 };
@@ -164,7 +166,8 @@ export class Tasks {
       .onAction()
       .subscribe(() => {
         this.taskService.restoreTask(task, index);
-        this.focusCard(task);
+        // Undo still works from another page, where there is no card to focus
+        if (!this.destroyRef.destroyed) this.focusCard(task);
       });
   }
 

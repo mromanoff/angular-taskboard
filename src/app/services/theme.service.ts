@@ -1,4 +1,5 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { effect, Injectable, signal } from '@angular/core';
+import { readStorage, writeStorage } from '../shared/storage';
 
 export type Theme = 'light' | 'dark';
 
@@ -7,31 +8,23 @@ export type Theme = 'light' | 'dark';
 })
 export class ThemeService {
   private readonly THEME_STORAGE_KEY = 'app-theme';
-  private themeSignal = signal<Theme>(this.getInitialTheme());
+  private readonly themeSignal = signal<Theme>(this.getInitialTheme());
 
   readonly theme = this.themeSignal.asReadonly();
 
   constructor() {
-    // Apply theme whenever it changes
-    effect(() => {
-      const theme = this.themeSignal();
-      this.applyTheme(theme);
-      this.saveTheme(theme);
-    });
+    effect(() => this.applyTheme(this.themeSignal()));
   }
 
   toggleTheme(): void {
-    const currentTheme = this.themeSignal();
-    this.themeSignal.set(currentTheme === 'light' ? 'dark' : 'light');
-  }
-
-  setTheme(theme: Theme): void {
-    this.themeSignal.set(theme);
+    this.themeSignal.update((theme) => (theme === 'light' ? 'dark' : 'light'));
+    // Saved only when picked by hand, so until then the app follows the system's theme
+    writeStorage(this.THEME_STORAGE_KEY, this.themeSignal());
   }
 
   private getInitialTheme(): Theme {
     // Try to get theme from localStorage
-    const savedTheme = localStorage.getItem(this.THEME_STORAGE_KEY);
+    const savedTheme = readStorage(this.THEME_STORAGE_KEY);
     if (savedTheme === 'light' || savedTheme === 'dark') {
       return savedTheme;
     }
@@ -47,9 +40,5 @@ export class ThemeService {
   private applyTheme(theme: Theme): void {
     // Every color is written with light-dark(), which follows this. See also index.html.
     document.documentElement.style.colorScheme = theme;
-  }
-
-  private saveTheme(theme: Theme): void {
-    localStorage.setItem(this.THEME_STORAGE_KEY, theme);
   }
 }
