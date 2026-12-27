@@ -62,14 +62,9 @@ describe('TaskService', () => {
         dueDate: null,
       });
 
-      const foundTask = service.getTaskById(newTask.id);
+      const foundTask = service.tasks().find((task) => task.id === newTask.id);
       expect(foundTask).toBeDefined();
       expect(foundTask?.title).toBe('Find Me');
-    });
-
-    it('should return undefined for non-existent task id', () => {
-      const foundTask = service.getTaskById('non-existent-id');
-      expect(foundTask).toBeUndefined();
     });
 
     it('should update a task', () => {
@@ -123,6 +118,17 @@ describe('TaskService', () => {
       expect(service.updateTaskStatus(task.id, 'todo')?.completedAt).toBeNull();
     });
 
+    it('should record the completion date of a task created as done', () => {
+      const task = service.addTask({
+        title: 'Already finished',
+        description: '',
+        priority: 'low',
+        status: 'done',
+        dueDate: null,
+      });
+      expect(task.completedAt).toBeInstanceOf(Date);
+    });
+
     it('should delete a task', () => {
       const task = service.addTask({
         title: 'To Be Deleted',
@@ -133,16 +139,10 @@ describe('TaskService', () => {
       });
 
       const initialCount = service.getAllTasks().length;
-      const result = service.deleteTask(task.id);
+      service.deleteTask(task.id);
 
-      expect(result).toBe(true);
       expect(service.getAllTasks().length).toBe(initialCount - 1);
-      expect(service.getTaskById(task.id)).toBeUndefined();
-    });
-
-    it('should return false when deleting non-existent task', () => {
-      const result = service.deleteTask('non-existent-id');
-      expect(result).toBe(false);
+      expect(service.tasks().find(({ id }) => id === task.id)).toBeUndefined();
     });
   });
 
@@ -197,6 +197,23 @@ describe('TaskService', () => {
       const allTasks = [...tasksByStatus.todo, ...tasksByStatus.inProgress, ...tasksByStatus.done];
 
       expect(allTasks.every((task) => task.status === 'done')).toBe(true);
+    });
+
+    it('should show only the tasks that have every chosen tag', () => {
+      const add = (title: string, tags: string[]) =>
+        service.addTask({
+          title,
+          description: '',
+          priority: 'low',
+          status: 'todo',
+          dueDate: null,
+          tags,
+        });
+      add('Both', ['design', 'bug']);
+      add('One', ['design']);
+
+      service.setFilterTags(['design', 'bug']);
+      expect(service.tasksByStatus().todo.map((task) => task.title)).toEqual(['Both']);
     });
 
     it('should filter overdue tasks', () => {
@@ -339,22 +356,42 @@ describe('TaskService', () => {
       expect(tasks[tasks.length - 1].priority).toBe('high');
     });
 
-    it('should sort by due date ascending', () => {
-      service.setSortOption('due-date-asc');
-      const tasks = service.tasksByStatus().todo;
+    it('should sort by due date, with undated tasks last either way', () => {
+      service.addTask({
+        title: 'Undated',
+        description: '',
+        priority: 'low',
+        status: 'todo',
+        dueDate: null,
+      });
+      const titles = () => service.tasksByStatus().todo.map((task) => task.title);
 
-      const firstDate = new Date(tasks[0].dueDate!);
-      const lastDate = new Date(tasks[tasks.length - 1].dueDate!);
-      expect(firstDate <= lastDate).toBe(true);
+      service.setSortOption('due-date-asc');
+      expect(titles()).toEqual(['Low Priority', 'Medium Priority', 'High Priority', 'Undated']);
+      service.setSortOption('due-date-desc');
+      expect(titles()).toEqual(['High Priority', 'Medium Priority', 'Low Priority', 'Undated']);
     });
 
-    it('should sort by due date descending', () => {
-      service.setSortOption('due-date-desc');
-      const tasks = service.tasksByStatus().todo;
+    it('should sort by the date a task was created', () => {
+      service.getAllTasks().forEach((task) => service.deleteTask(task.id));
+      vi.useFakeTimers();
+      for (const day of ['02', '01', '03']) {
+        vi.setSystemTime(`2026-01-${day}`);
+        service.addTask({
+          title: day,
+          description: '',
+          priority: 'low',
+          status: 'todo',
+          dueDate: null,
+        });
+      }
+      vi.useRealTimers();
+      const titles = () => service.tasksByStatus().todo.map((task) => task.title);
 
-      const firstDate = new Date(tasks[0].dueDate!);
-      const lastDate = new Date(tasks[tasks.length - 1].dueDate!);
-      expect(firstDate >= lastDate).toBe(true);
+      service.setSortOption('created-asc');
+      expect(titles()).toEqual(['01', '02', '03']);
+      service.setSortOption('created-desc');
+      expect(titles()).toEqual(['03', '02', '01']);
     });
   });
 
@@ -417,22 +454,71 @@ describe('TaskService', () => {
     });
   });
 
-  describe('LocalStorage Integration', () => {
-    it('should save tasks to localStorage when tasks change', () => {
-      const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
-
+  describe('Saving', () => {
+    const KEY = 'angular-taskboard-tasks-v3';
+    const titles = () => service.tasks().map((task) => task.title);
+    const reload = () => {
+      TestBed.tick();
+      TestBed.resetTestingModule();
+      service = TestBed.inject(TaskService);
+    };
+    const add = (title: string) =>
       service.addTask({
-        title: 'Save Me',
-        description: 'Test',
-        priority: 'high' as TaskPriority,
-        status: 'todo' as TaskStatus,
-        dueDate: null,
+        title,
+        description: '',
+        priority: 'high',
+        status: 'todo',
+        dueDate: new Date(2026, 0, 5),
       });
 
-      // FlushEffects to ensure the effect runs
-      TestBed.flushEffects();
+    it('should bring everything back after a reload', () => {
+      add('Save me');
+      const before = service.tasks();
+      reload();
+      expect(service.tasks()).toEqual(before);
+      expect(service.tasks()).not.toBe(before);
+    });
 
-      expect(setItemSpy).toHaveBeenCalled();
+    it('should stay empty after a reload once every task is deleted', () => {
+      service.tasks().forEach((task) => service.deleteTask(task.id));
+      reload();
+      expect(service.tasks()).toEqual([]);
+    });
+
+    it('should take over what another tab saves, and not save it again', () => {
+      const saved = JSON.stringify([{ id: 'a', title: 'From another tab' }]);
+      TestBed.tick();
+      const setItem = vi.mocked(Storage.prototype.setItem).mockClear();
+      window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: saved }));
+      TestBed.tick();
+      expect(titles()).toEqual(['From another tab']);
+      expect(setItem).not.toHaveBeenCalled();
+
+      add('From this tab');
+      reload();
+      expect(titles()).toEqual(['From another tab', 'From this tab']);
+    });
+
+    it('should ignore other keys, and storage being cleared', () => {
+      const before = service.tasks();
+      window.dispatchEvent(new StorageEvent('storage', { key: 'app-theme', newValue: '[]' }));
+      window.dispatchEvent(new StorageEvent('storage', { key: null, newValue: null }));
+      expect(service.tasks()).toBe(before);
+    });
+
+    it('should keep working when the browser blocks storage', () => {
+      const denied = () => {
+        throw new DOMException('denied', 'SecurityError');
+      };
+      vi.mocked(Storage.prototype.getItem).mockImplementation(denied);
+      vi.mocked(Storage.prototype.setItem).mockImplementation(denied);
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      reload();
+      add('Not saved');
+      TestBed.tick();
+      expect(titles()).toContain('Not saved');
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
     });
   });
 

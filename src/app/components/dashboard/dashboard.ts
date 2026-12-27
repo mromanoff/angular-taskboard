@@ -48,7 +48,7 @@ export class Dashboard {
     this.taskService
       .tasks()
       .filter((task) => task.status !== 'done' && task.dueDate)
-      .sort((a, b) => new Date(a.dueDate!).getTime() - new Date(b.dueDate!).getTime())
+      .sort((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime())
       .slice(0, DUE_NEXT_LIMIT)
       .map((task) => {
         const overdue = isOverdue(task);
@@ -58,7 +58,7 @@ export class Dashboard {
           overdue,
           icon: overdue ? 'event_busy' : started ? 'timelapse' : 'radio_button_unchecked',
           statusLabel: started ? 'In progress' : 'To do',
-          dueIn: dueIn(new Date(task.dueDate!)),
+          dueIn: dueIn(task.dueDate!),
         };
       }),
   );

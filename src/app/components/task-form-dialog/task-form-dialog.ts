@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { form, FormField, FormRoot, minLength, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot, minLength, required, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
@@ -82,15 +82,17 @@ export class TaskFormDialog {
     description: this.task?.description ?? '',
     priority: this.task?.priority ?? 'medium',
     status: this.task?.status ?? 'todo',
-    // Tasks loaded from localStorage have their dates as strings
-    dueDate: this.task?.dueDate ? new Date(this.task.dueDate) : null,
+    dueDate: this.task?.dueDate ?? null,
   });
 
   protected readonly taskForm = form(
     this.model,
     (path) => {
+      // Any title will do, as in "Add card", but not one of only spaces
       required(path.title, { message: 'Enter a title' });
-      minLength(path.title, 3, { message: 'Use at least 3 characters' });
+      validate(path.title, ({ value }) =>
+        value() && !value().trim() ? { kind: 'blank', message: 'Enter a title' } : undefined,
+      );
       minLength(path.description, 10, { message: 'Use at least 10 characters' });
     },
     {
@@ -100,6 +102,7 @@ export class TaskFormDialog {
           this.closing = true;
           this.dialogRef.close({
             ...this.model(),
+            title: this.model().title.trim(),
             tags: this.tags(),
             subtasks: this.subtasks(),
             comments: this.comments(),

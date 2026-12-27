@@ -10,7 +10,12 @@
     <script>
       // The theme has to be known before the first paint. ThemeService takes over from here.
       (() => {
-        const saved = localStorage.getItem('app-theme');
+        let saved = null;
+        try {
+          saved = localStorage.getItem('app-theme');
+        } catch {
+          // Storage is blocked, so go by the system's theme
+        }
         const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
       })();

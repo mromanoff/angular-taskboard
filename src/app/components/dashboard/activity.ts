@@ -51,8 +51,8 @@ export function activityPeriods(tasks: Task[], now = new Date()): ChartPeriod[] 
     };
   });
 
-  const created = tasks.map((task) => new Date(task.createdAt));
-  const completed = tasks.flatMap((task) => (task.completedAt ? [new Date(task.completedAt)] : []));
+  const created = tasks.map((task) => task.createdAt);
+  const completed = tasks.flatMap((task) => (task.completedAt ? [task.completedAt] : []));
 
   const period = (
     id: string,

@@ -1,5 +1,8 @@
-export type TaskPriority = 'low' | 'medium' | 'high';
-export type TaskStatus = 'todo' | 'in-progress' | 'done';
+export const TASK_PRIORITIES = ['low', 'medium', 'high'] as const;
+export const TASK_STATUSES = ['todo', 'in-progress', 'done'] as const;
+
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 export interface Subtask {
   id: string;
@@ -34,5 +37,5 @@ export interface Task {
 export function isOverdue(task: Task, now = new Date()): boolean {
   if (!task.dueDate || task.status === 'done') return false;
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return new Date(task.dueDate) < startOfToday;
+  return task.dueDate < startOfToday;
 }

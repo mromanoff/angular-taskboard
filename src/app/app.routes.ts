@@ -21,6 +21,10 @@ export const routes: Routes = [
         title: 'Tasks | Taskboard',
         loadComponent: () => import('./components/tasks/tasks').then((m) => m.Tasks),
       },
+      {
+        path: '**',
+        redirectTo: 'dashboard',
+      },
     ],
   },
 ];

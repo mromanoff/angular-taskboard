@@ -28,13 +28,13 @@ export function taskPace(tasks: Task[], now = new Date()): Pace {
   const finished = tasks
     .flatMap((task) => {
       if (task.status !== 'done' || !task.completedAt) return [];
-      const completedAt = new Date(task.completedAt);
+      const { completedAt } = task;
       const punctuality: Punctuality = !task.dueDate
         ? 'no-date'
-        : daysBetween(new Date(task.dueDate), completedAt) > 0
+        : daysBetween(task.dueDate, completedAt) > 0
           ? 'late'
           : 'on-time';
-      const days = Math.max(0, daysBetween(new Date(task.createdAt), completedAt));
+      const days = Math.max(0, daysBetween(task.createdAt, completedAt));
       return [{ id: task.id, title: task.title, completedAt, punctuality, days }];
     })
     .sort((a, b) => a.completedAt.getTime() - b.completedAt.getTime());
@@ -48,7 +48,7 @@ export function taskPace(tasks: Task[], now = new Date()): Pace {
 
   const [oldest] = tasks
     .filter((task) => task.status !== 'done')
-    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 
   return {
     onTimeRate: dated.length ? Math.round((onTime.length / dated.length) * 100) : null,
@@ -61,7 +61,7 @@ export function taskPace(tasks: Task[], now = new Date()): Pace {
       height: (days / slowest) * 100,
     })),
     oldestOpen: oldest
-      ? { title: oldest.title, age: formatDays(daysBetween(new Date(oldest.createdAt), now)) }
+      ? { title: oldest.title, age: formatDays(daysBetween(oldest.createdAt, now)) }
       : null,
   };
 }

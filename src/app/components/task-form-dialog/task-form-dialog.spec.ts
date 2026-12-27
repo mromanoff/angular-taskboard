@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSampleTasks } from '../../data/sample-tasks';
-import { Comment, Subtask, Task } from '../../models/task.model';
+import { Comment, Subtask } from '../../models/task.model';
 import { TaskFormDialog, TaskFormDialogData } from './task-form-dialog';
 
 describe('TaskFormDialog', () => {
@@ -49,8 +49,17 @@ describe('TaskFormDialog', () => {
     expect(el.textContent).not.toContain('Enter a description');
     expect(close).not.toHaveBeenCalled();
 
-    await type('input[matInput]', 'ab');
-    expect(el.textContent).toContain('Use at least 3 characters');
+    await type('input[matInput]', '   ');
+    expect(el.textContent).toContain('Enter a title');
+    await submit();
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it('accepts a title as short as "Add card" does, and trims it', async () => {
+    await open({ mode: 'create' });
+    await type('input[matInput]', ' QA ');
+    await submit();
+    expect(close).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'QA' }));
   });
 
   it('returns the new task', async () => {
@@ -72,8 +81,7 @@ describe('TaskFormDialog', () => {
   });
 
   it('starts from the existing task and keeps what was not touched', async () => {
-    // Round trip through JSON, because that is how tasks come back from localStorage
-    const task: Task = JSON.parse(JSON.stringify(sample()));
+    const task = sample();
     await open({ mode: 'edit', task });
     await type('input[matInput]', 'Renamed task');
     await submit();
@@ -83,7 +91,7 @@ describe('TaskFormDialog', () => {
       description: task.description,
       priority: task.priority,
       status: task.status,
-      dueDate: new Date(task.dueDate!),
+      dueDate: task.dueDate,
       tags: task.tags,
       subtasks: task.subtasks,
       comments: task.comments,
