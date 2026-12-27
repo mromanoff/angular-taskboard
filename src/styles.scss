@@ -8,6 +8,8 @@
 // `color-scheme` set below decides which theme every component uses.
 html {
   color-scheme: light;
+  // Keeps focused items clear of the navigation bar
+  scroll-padding-top: 96px;
 
   @include mat.theme(
     (

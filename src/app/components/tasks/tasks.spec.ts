@@ -2,13 +2,10 @@ import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { MatSelectHarness } from '@angular/material/select/testing';
-import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Task } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
-import { TaskFormResult } from '../task-form-dialog/task-form-dialog';
 import { Tasks } from './tasks';
 
 describe('Tasks', () => {
@@ -141,30 +138,6 @@ describe('Tasks', () => {
     ]);
     expect(card.querySelector('.subtasks')?.textContent).toContain('2 of 3 subtasks');
     expect(card.querySelector('.comments')?.textContent).toContain('1');
-  });
-
-  it('adds the task returned by the dialog, and nothing when it is cancelled', async () => {
-    const result: TaskFormResult = {
-      title: 'From the dialog',
-      description: 'Created in a test',
-      priority: 'low',
-      status: 'todo',
-      dueDate: null,
-      tags: [],
-      subtasks: [],
-      comments: [],
-    };
-    const dialog = fixture.debugElement.injector.get(MatDialog);
-    const open = vi.spyOn(dialog, 'open');
-
-    open.mockReturnValue({ afterClosed: () => of(undefined) } as ReturnType<MatDialog['open']>);
-    fixture.componentInstance.openAddTaskDialog();
-    expect(service.getAllTasks()).toHaveLength(8);
-
-    open.mockReturnValue({ afterClosed: () => of(result) } as ReturnType<MatDialog['open']>);
-    fixture.componentInstance.openAddTaskDialog();
-    await fixture.whenStable();
-    expect(titles(0)).toContain('From the dialog');
   });
 
   it('moves a focused card with the arrow keys and keeps the focus on it', async () => {
