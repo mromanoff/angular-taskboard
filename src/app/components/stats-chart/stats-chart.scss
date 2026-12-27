@@ -11,18 +11,11 @@ header,
   gap: 10px 16px;
 }
 
-h2 {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
 button {
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-pill);
   color: var(--ink-muted);
   font: inherit;
   cursor: pointer;
@@ -42,13 +35,13 @@ button {
   grid-auto-flow: column;
   padding: 4px;
   background: var(--muted);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 
   &::before {
     content: '';
     grid-area: 1 / 1;
     background: var(--surface);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
     translate: calc(var(--selected) * 100%);
     transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
@@ -91,7 +84,7 @@ button {
   gap: 4px;
   padding: 3px 8px;
   background: color-mix(in srgb, var(--tone) 12%, transparent);
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   color: var(--tone);
   font-size: 0.875rem;
   font-weight: 500;
@@ -141,7 +134,7 @@ button {
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
 
   button {
     display: grid;

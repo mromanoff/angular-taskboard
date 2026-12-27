@@ -5,7 +5,7 @@
 } @else {
   <div class="panels">
     <section class="progress" aria-labelledby="progress-title">
-      <h2 id="progress-title">Progress</h2>
+      <h2 class="card-title" id="progress-title">Progress</h2>
       <p class="headline">
         <strong>{{ completionRate() }}%</strong>
         {{ stats().done }} of {{ stats().total }} tasks done
@@ -38,7 +38,7 @@
     </section>
 
     <section class="due" aria-labelledby="due-title">
-      <h2 id="due-title">Due next</h2>
+      <h2 class="card-title" id="due-title">Due next</h2>
       @if (dueNext().length > 0) {
         <ol>
           @for (task of dueNext(); track task.id) {
@@ -61,7 +61,7 @@
     </section>
 
     <section class="priority" aria-labelledby="priority-title">
-      <h2 id="priority-title">Open tasks by priority</h2>
+      <h2 class="card-title" id="priority-title">Open tasks by priority</h2>
       <ul class="priorities">
         @for (row of openByPriority(); track row.priority) {
           <li [style.--priority]="'var(--' + row.priority + ')'">
@@ -78,7 +78,7 @@
     </section>
 
     <section class="pace" aria-labelledby="pace-title">
-      <h2 id="pace-title">Pace</h2>
+      <h2 class="card-title" id="pace-title">Pace</h2>
       @if (pace().bars.length > 0) {
         <p class="headline">
           @if (pace().onTimeRate !== null) {

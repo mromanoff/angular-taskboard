@@ -45,10 +45,12 @@ html {
   --low: light-dark(#5f6276, #9a9db3);
   --overdue: var(--high);
 
-  // Corners get smaller from the big cards down to the task cards inside them
+  // Corners: big cards and board columns, cards inside them, form fields, and
+  // everything that is a single line high (buttons, tags, filters)
   --radius-panel: 26px;
-  --radius-lane: 18px;
-  --radius-card: 12px;
+  --radius-card: 16px;
+  --radius-field: 14px;
+  --radius-pill: 999px;
 
   // Material's palettes are tinted, so point its main roles at the neutrals above
   --mat-sys-primary: var(--ink);
@@ -64,6 +66,39 @@ html {
   --mat-sys-outline-variant: var(--line);
   --mat-button-filled-container-color: var(--accent);
   --mat-button-filled-label-text-color: var(--on-accent);
+
+  // Material's text is letter-spaced, unlike the rest of the app
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--radius-field),
+      container-text-tracking: 0,
+      outlined-label-text-tracking: 0,
+    )
+  );
+  @include mat.select-overrides(
+    (
+      trigger-text-tracking: 0,
+    )
+  );
+  @include mat.option-overrides(
+    (
+      label-text-size: 0.875rem,
+      label-text-tracking: 0,
+    )
+  );
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: var(--radius-pill),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--radius-panel),
+      subhead-size: 1.5rem,
+      subhead-weight: 600,
+      subhead-tracking: -0.02em,
+    )
+  );
 }
 
 // Overlays such as the task form are attached to body, so the theme class sits there
@@ -82,6 +117,35 @@ body {
   color: var(--ink);
   font-family: 'Geist', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+// The small grey title of a dashboard card or a board column
+.card-title {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+// Dropdown menus: rounded, with a little room around the options.
+// The class is repeated to outrank Material's styles, which load later.
+.mat-mdc-select-panel.mat-mdc-select-panel.mat-mdc-select-panel {
+  margin-block: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+
+  .mat-mdc-option {
+    min-height: 40px;
+    border-radius: 10px;
+  }
 }
 
 // Material hides the browser's outline and only tints the button, which is easy to miss
