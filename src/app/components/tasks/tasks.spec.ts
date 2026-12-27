@@ -32,16 +32,16 @@ describe('Tasks', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('puts each task in the column for its status', () => {
-    expect(columns().map((_, i) => titles(i).length)).toEqual([5, 1, 8]);
-    expect(titles(1)).toEqual(['Implement task service']);
+    expect(columns().map((_, i) => titles(i).length)).toEqual([4, 2, 8]);
+    expect(titles(1)).toEqual(['Redesign the checkout page', 'Add Apple Pay']);
   });
 
   it('moves a task when its action button is clicked', async () => {
-    clickButton('Complete: Implement task service');
+    clickButton('Complete: Redesign the checkout page');
     await fixture.whenStable();
 
-    expect(titles(1)).toEqual([]);
-    expect(titles(2)).toContain('Implement task service');
+    expect(titles(1)).toEqual(['Add Apple Pay']);
+    expect(titles(2)).toContain('Redesign the checkout page');
   });
 
   it('changes the status when a task is dropped on another column', async () => {
@@ -77,26 +77,26 @@ describe('Tasks', () => {
 
   it('only deletes after confirmation', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    clickButton('Delete: Implement task service');
+    clickButton('Delete: Redesign the checkout page');
     expect(service.getAllTasks()).toHaveLength(14);
 
     confirm.mockReturnValue(true);
-    clickButton('Delete: Implement task service');
+    clickButton('Delete: Redesign the checkout page');
     await fixture.whenStable();
     expect(service.getAllTasks()).toHaveLength(13);
-    expect(titles(1)).toEqual([]);
+    expect(titles(1)).toEqual(['Add Apple Pay']);
   });
 
   it('filters the board by search text and clears it again', async () => {
     const input = el.querySelector<HTMLInputElement>('.search-field input')!;
-    input.value = 'theme toggle';
+    input.value = 'sale page';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(titles(0)).toEqual(['Create theme toggle']);
+    expect(titles(0)).toEqual(['Plan the next sale page']);
 
     clickButton('Clear search');
     await fixture.whenStable();
-    expect(titles(0)).toHaveLength(5);
+    expect(titles(0)).toHaveLength(4);
   });
 
   it('filters by tag, and offers to clear only while a filter is on', async () => {
@@ -104,14 +104,14 @@ describe('Tasks', () => {
 
     const tags = await loader.getHarness(MatSelectHarness.with({ ancestor: '.tag-filter' }));
     await tags.open();
-    await tags.clickOptions({ text: 'cdk' });
-    expect(service.filterTags()).toEqual(['cdk']);
-    expect(titles(0)).toEqual(['Implement drag and drop']);
-    expect(columns()[2].textContent).toContain('No tasks match your filters.');
+    await tags.clickOptions({ text: 'research' });
+    expect(service.filterTags()).toEqual(['research']);
+    expect(titles(0)).toEqual(['Interview five repeat customers']);
+    expect(columns()[1].textContent).toContain('No tasks match your filters.');
 
     el.querySelector<HTMLButtonElement>('.clear')!.click();
     await fixture.whenStable();
-    expect(titles(0)).toHaveLength(5);
+    expect(titles(0)).toHaveLength(4);
     expect(el.querySelector('.clear')).toBeNull();
   });
 
@@ -122,19 +122,18 @@ describe('Tasks', () => {
     toggle.click();
     await fixture.whenStable();
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
-    expect(columns().flatMap((_, i) => titles(i))).toEqual(['Create task list component']);
+    expect(columns().flatMap((_, i) => titles(i))).toEqual(['Update the returns policy page']);
 
     toggle.click();
     await fixture.whenStable();
-    expect(titles(0)).toHaveLength(5);
+    expect(titles(0)).toHaveLength(4);
   });
 
   it('shows tags, subtask progress and the comment count on a card', () => {
     const card = columns()[1].querySelector('app-task-card')!;
     expect(Array.from(card.querySelectorAll('.tags li')).map((t) => t.textContent)).toEqual([
-      'angular',
-      'service',
-      'signals',
+      'design',
+      'checkout',
     ]);
     expect(card.querySelector('.subtasks')?.textContent).toContain('2 of 3 subtasks');
     expect(card.querySelector('.comments')?.textContent).toContain('1');
@@ -149,16 +148,16 @@ describe('Tasks', () => {
     document.body.append(el);
 
     await press(card(), 'ArrowRight');
-    expect(titles(2)).toContain('Implement task service');
+    expect(titles(2)).toContain('Redesign the checkout page');
     expect(document.activeElement).toBe(card());
 
     // Already in the last column
     await press(card(), 'ArrowRight');
-    expect(titles(2)).toContain('Implement task service');
+    expect(titles(2)).toContain('Redesign the checkout page');
 
     // Arrow keys on a button inside the card don't move it
     await press(card().querySelector('button')!, 'ArrowLeft');
-    expect(titles(2)).toContain('Implement task service');
+    expect(titles(2)).toContain('Redesign the checkout page');
   });
 
   it('adds a card straight into a column, and nothing when the title is blank', async () => {

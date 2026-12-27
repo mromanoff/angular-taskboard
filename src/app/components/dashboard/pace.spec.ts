@@ -22,7 +22,7 @@ describe('taskPace', () => {
       [5, 5, 7, 5, 4, 6, 2, 3].map((days) => `${days} days`),
     );
     expect(pace.bars.filter((bar) => bar.punctuality === 'late')).toHaveLength(2);
-    expect(pace.oldestOpen).toEqual({ title: 'Implement task service', age: '4 days' });
+    expect(pace.oldestOpen).toEqual({ title: 'Redesign the checkout page', age: '4 days' });
   });
 
   it('counts a task finished late on its due day as on time', () => {

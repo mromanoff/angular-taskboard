@@ -10,8 +10,9 @@ export type SortOption =
   | 'created-desc'
   | 'created-asc';
 
-// v2: tasks carry `completedAt`, and boards saved with the old fixed 2025 sample dates are left behind
-const STORAGE_KEY = 'angular-taskboard-tasks-v2';
+// Changing the number leaves boards saved in browsers behind. v2: tasks carry `completedAt`.
+// v3: new sample tasks, which are saved on the first visit and would otherwise never be replaced.
+const STORAGE_KEY = 'angular-taskboard-tasks-v3';
 
 @Injectable({
   providedIn: 'root',
