@@ -39,9 +39,22 @@ describe('Dashboard', () => {
   const removeAll = () => service.getAllTasks().forEach((task) => service.deleteTask(task.id));
 
   it('sums up the sample board', () => {
-    expect(el.querySelector('.progress h2')?.textContent).toContain('2 of 8 tasks done');
+    expect(el.querySelector('.progress p')?.textContent).toMatch(/25%\s+2 of 8 tasks done/);
     expect(dashboard.completionRate()).toBe(25);
     expect(dashboard.progress().map((part) => part.count)).toEqual([2, 1, 5]);
+  });
+
+  it('fades the other statuses while one is pointed at', async () => {
+    const faded = () => [...el.querySelectorAll('.progress .faded')].map((item) => item.className);
+    const row = el.querySelector('.progress li.in-progress')!;
+
+    row.dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(faded()).toEqual(['done faded', 'todo faded', 'done faded', 'todo faded']);
+
+    row.dispatchEvent(new MouseEvent('mouseleave'));
+    await fixture.whenStable();
+    expect(faded()).toEqual([]);
   });
 
   it('rounds the completion rate', () => {
