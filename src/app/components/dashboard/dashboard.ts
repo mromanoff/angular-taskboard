@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { isOverdue, TaskPriority } from '../../models/task.model';
+import { isOverdue, TaskPriority, TaskStatus } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
 import { StatsChart } from '../stats-chart/stats-chart';
 import { activityPeriods } from './activity';
@@ -19,7 +19,7 @@ export class Dashboard {
 
   readonly stats = this.taskService.taskStats;
 
-  readonly progress = computed(() => {
+  readonly progress = computed((): { status: TaskStatus; label: string; count: number }[] => {
     const { todo, inProgress, done } = this.stats();
     return [
       { status: 'done', label: 'Done', count: done },
@@ -27,6 +27,9 @@ export class Dashboard {
       { status: 'todo', label: 'To do', count: todo },
     ];
   });
+
+  /** The status under the pointer, in the blocks or in the list below them. */
+  protected readonly highlighted = signal<TaskStatus | null>(null);
 
   readonly completionRate = computed(() => {
     const { total, done } = this.stats();
@@ -53,4 +56,9 @@ export class Dashboard {
     };
     return [row('high', 'High'), row('medium', 'Medium'), row('low', 'Low')];
   });
+
+  protected isFaded(status: TaskStatus): boolean {
+    const highlighted = this.highlighted();
+    return highlighted !== null && highlighted !== status;
+  }
 }

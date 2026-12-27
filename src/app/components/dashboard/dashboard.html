@@ -3,28 +3,40 @@
 @if (stats().total === 0) {
   <p class="empty">There are no tasks yet. <a routerLink="/tasks">Add your first task</a></p>
 } @else {
-  <section class="progress" aria-labelledby="progress-title">
-    <h2 id="progress-title">
-      {{ stats().done }} of {{ stats().total }} tasks done
-      <span>{{ completionRate() }}%</span>
-    </h2>
-    <div class="bar" aria-hidden="true">
-      @for (part of progress(); track part.status) {
-        @if (part.count > 0) {
-          <div [class]="part.status" [style.flex-grow]="part.count"></div>
-        }
-      }
-    </div>
-    <ul>
-      @for (part of progress(); track part.status) {
-        <li [class]="part.status">
-          <strong>{{ part.count }}</strong> {{ part.label }}
-        </li>
-      }
-    </ul>
-  </section>
-
   <div class="panels">
+    <section class="progress" aria-labelledby="progress-title">
+      <h2 id="progress-title">Progress</h2>
+      <p>
+        <strong>{{ completionRate() }}%</strong>
+        {{ stats().done }} of {{ stats().total }} tasks done
+      </p>
+      <div class="blocks" aria-hidden="true">
+        @for (part of progress(); track part.status) {
+          @if (part.count > 0) {
+            <div
+              [class]="part.status"
+              [class.faded]="isFaded(part.status)"
+              [style.flex-grow]="part.count"
+              (mouseenter)="highlighted.set(part.status)"
+              (mouseleave)="highlighted.set(null)"
+            ></div>
+          }
+        }
+      </div>
+      <ul>
+        @for (part of progress(); track part.status) {
+          <li
+            [class]="part.status"
+            [class.faded]="isFaded(part.status)"
+            (mouseenter)="highlighted.set(part.status)"
+            (mouseleave)="highlighted.set(null)"
+          >
+            {{ part.label }} <strong>{{ part.count }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+
     <section class="due" aria-labelledby="due-title">
       <h2 id="due-title">Due next</h2>
       @if (dueNext().length > 0) {
@@ -43,7 +55,7 @@
       }
     </section>
 
-    <section aria-labelledby="priority-title">
+    <section class="priority" aria-labelledby="priority-title">
       <h2 id="priority-title">Open tasks by priority</h2>
       <ul class="priorities">
         @for (row of openByPriority(); track row.priority) {
