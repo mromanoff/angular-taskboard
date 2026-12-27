@@ -26,7 +26,7 @@
 
 <div role="tabpanel" [id]="id + '-panel'" [attr.aria-labelledby]="id + '-' + period().id">
   <p class="headline">
-    <strong>{{ period().value }}</strong>
+    <strong>{{ countUp(period().value, entrance()) }}</strong>
     <span>{{ period().caption }}</span>
     <span class="change" [class.up]="period().change > 0" [class.down]="period().change < 0">
       @if (period().change !== 0) {
@@ -62,7 +62,7 @@
     </div>
   </div>
 
-  <div class="chart">
+  <div class="chart" [class.entering]="entrance() < 1">
     <div class="ticks" aria-hidden="true">
       @for (tick of ticks(); track tick) {
         <span [style.top.%]="y(tick)">{{ tick }}</span>

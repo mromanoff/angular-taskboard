@@ -32,6 +32,7 @@ h2 {
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -303,6 +304,42 @@ h2 {
 
   a {
     color: var(--ink);
+  }
+}
+
+// The data comes in once, on the first visit: each mark is uncovered from its own zero.
+// The cards and their text stay still. All of it ends within the 700ms of entrance.ts.
+.entering {
+  .blocks {
+    animation: from-left 700ms var(--ease-out);
+  }
+
+  .priorities div div {
+    animation: from-left 500ms calc(var(--index) * 60ms) var(--ease-out) backwards;
+  }
+
+  .bars li {
+    animation: from-bottom 420ms calc(var(--index) * 40ms) var(--ease-out) backwards;
+  }
+}
+
+@keyframes from-left {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes from-bottom {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
   }
 }
 

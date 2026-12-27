@@ -8,6 +8,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { countUp } from '../../shared/entrance';
 
 // Design adapted from Stats Chart Tabs in PrequelUI Animate (MIT), prequeluianimate.terravidhal.me
 
@@ -48,6 +49,10 @@ let nextId = 0;
 export class StatsChart {
   readonly heading = input.required<string>();
   readonly periods = input.required<ChartPeriod[]>();
+  /** From 0 to 1 while the page's data comes in: the headline counts up, and the plot takes longer. */
+  readonly entrance = input(1);
+
+  protected readonly countUp = countUp;
 
   protected readonly id = `stats-chart-${nextId++}`;
   protected readonly chartTypes: { type: ChartType; icon: string; label: string }[] = [

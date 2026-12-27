@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { isOverdue, TaskPriority, TaskStatus } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
+import { countUp, entrance } from '../../shared/entrance';
 import { StatsChart } from '../stats-chart/stats-chart';
 import { activityPeriods } from './activity';
 import { daysBetween, Punctuality, taskPace } from './pace';
@@ -18,6 +19,10 @@ const DUE_NEXT_LIMIT = 4;
 })
 export class Dashboard {
   private readonly taskService = inject(TaskService);
+
+  /** Runs from 0 to 1 while the data comes in, once per page load. */
+  protected readonly entrance = entrance();
+  protected readonly countUp = countUp;
 
   readonly stats = this.taskService.taskStats;
 

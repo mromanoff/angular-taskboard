@@ -3,11 +3,11 @@
 @if (stats().total === 0) {
   <p class="empty">There are no tasks yet. <a routerLink="/tasks">Add your first task</a></p>
 } @else {
-  <div class="panels">
+  <div class="panels" [class.entering]="entrance() < 1">
     <section class="progress" aria-labelledby="progress-title">
       <h2 class="card-title" id="progress-title">Progress</h2>
       <p class="headline">
-        <strong>{{ completionRate() }}%</strong>
+        <strong>{{ countUp(completionRate(), entrance()) }}%</strong>
         {{ stats().done }} of {{ stats().total }} tasks done
       </p>
       <div class="blocks" aria-hidden="true">
@@ -64,7 +64,7 @@
       <h2 class="card-title" id="priority-title">Open tasks by priority</h2>
       <ul class="priorities">
         @for (row of openByPriority(); track row.priority) {
-          <li [style.--priority]="'var(--' + row.priority + ')'">
+          <li [style.--priority]="'var(--' + row.priority + ')'" [style.--index]="$index">
             <span>{{ row.label }}</span>
             <strong>{{ row.count }}</strong>
             <div aria-hidden="true"><div [style.width.%]="row.share"></div></div>
@@ -74,7 +74,7 @@
     </section>
 
     <section class="wide">
-      <app-stats-chart heading="Activity" [periods]="activity()" />
+      <app-stats-chart heading="Activity" [periods]="activity()" [entrance]="entrance()" />
     </section>
 
     <section class="pace" aria-labelledby="pace-title">
@@ -82,7 +82,7 @@
       @if (pace().bars.length > 0) {
         <p class="headline">
           @if (pace().onTimeRate !== null) {
-            <strong>{{ pace().onTimeRate }}%</strong> finished on time
+            <strong>{{ countUp(pace().onTimeRate!, entrance()) }}%</strong> finished on time
           } @else {
             No finished task had a due date
           }
@@ -92,6 +92,7 @@
             <li
               [class]="bar.punctuality"
               [style.height.%]="bar.height"
+              [style.--index]="$index"
               [title]="bar.title + ': ' + bar.took"
             >
               <span class="cdk-visually-hidden">
