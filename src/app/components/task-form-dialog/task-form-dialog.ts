@@ -1,6 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form, FormField, FormRoot, minLength, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -61,6 +70,7 @@ export interface TaskFormResult extends TaskFormModel {
 export class TaskFormDialog {
   private readonly dialogRef = inject<MatDialogRef<TaskFormDialog, TaskFormResult>>(MatDialogRef);
   private readonly task = inject<TaskFormDialogData>(MAT_DIALOG_DATA).task;
+  private readonly injector = inject(Injector);
 
   protected readonly heading = this.task ? 'Edit task' : 'Add task';
   protected readonly submitLabel = this.task ? 'Save changes' : 'Add task';
@@ -86,6 +96,8 @@ export class TaskFormDialog {
     {
       submission: {
         action: async () => {
+          this.addPending();
+          this.closing = true;
           this.dialogRef.close({
             ...this.model(),
             tags: this.tags(),
@@ -93,21 +105,76 @@ export class TaskFormDialog {
             comments: this.comments(),
           });
         },
+        // The first error can be scrolled out of view
+        onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
       },
     },
   );
 
-  readonly tags = signal<string[]>(this.task?.tags ?? []);
-  readonly subtasks = signal<Subtask[]>(this.task?.subtasks ?? []);
-  readonly comments = signal<Comment[]>(this.task?.comments ?? []);
+  private readonly tagField = viewChild.required<ElementRef<HTMLInputElement>>('tagField');
+  private readonly subtaskField = viewChild.required<ElementRef<HTMLInputElement>>('subtaskField');
+  private readonly commentField =
+    viewChild.required<ElementRef<HTMLTextAreaElement>>('commentField');
+  private readonly keepButton = viewChild('keepButton', { read: ElementRef });
+
+  private readonly initialTags = this.task?.tags ?? [];
+  private readonly initialSubtasks = this.task?.subtasks ?? [];
+  private readonly initialComments = this.task?.comments ?? [];
+
+  readonly tags = signal<string[]>(this.initialTags);
+  readonly subtasks = signal<Subtask[]>(this.initialSubtasks);
+  readonly comments = signal<Comment[]>(this.initialComments);
   readonly subtasksDone = computed(() => this.subtasks().filter((s) => s.completed).length);
 
+  /** Shows the question that replaces the buttons when unsaved changes are about to be lost. */
+  protected readonly confirmingDiscard = signal(false);
+  private closing = false;
+
+  /** Whether the dialog may close. With unsaved changes it stays open and asks first. */
+  canClose(): boolean {
+    if (this.closing || !this.hasChanges()) return true;
+    this.confirmingDiscard.set(true);
+    afterNextRender(() => this.keepButton()?.nativeElement.focus(), { injector: this.injector });
+    return false;
+  }
+
+  protected discard(): void {
+    this.closing = true;
+    this.dialogRef.close();
+  }
+
+  protected keepEditing(): void {
+    this.confirmingDiscard.set(false);
+    this.taskForm.title().focusBoundControl();
+  }
+
+  private hasChanges(): boolean {
+    return (
+      this.taskForm().dirty() ||
+      this.tags() !== this.initialTags ||
+      this.subtasks() !== this.initialSubtasks ||
+      this.comments() !== this.initialComments ||
+      [this.tagField(), this.subtaskField(), this.commentField()].some(
+        (field) => field.nativeElement.value.trim() !== '',
+      )
+    );
+  }
+
+  /** Text still in a "New…" field was meant to be part of the task. */
+  private addPending(): void {
+    this.addTagText(this.tagField().nativeElement.value);
+    this.addSubtask(this.subtaskField().nativeElement);
+    this.addComment(this.commentField().nativeElement);
+  }
+
   addTag(event: MatChipInputEvent): void {
-    const tag = event.value.trim();
-    if (tag) {
-      this.tags.update((tags) => (tags.includes(tag) ? tags : [...tags, tag]));
-    }
+    this.addTagText(event.value);
     event.chipInput.clear();
+  }
+
+  private addTagText(text: string): void {
+    const tag = text.trim();
+    if (tag) this.tags.update((tags) => (tags.includes(tag) ? tags : [...tags, tag]));
   }
 
   removeTag(tag: string): void {
@@ -160,6 +227,9 @@ export function openTaskForm(
       width: '640px',
       maxWidth: '94vw',
       data,
+      // Runs for Escape, a click outside and Cancel alike
+      closePredicate: (_result, _config, form) =>
+        !(form instanceof TaskFormDialog) || form.canClose(),
     })
     .afterClosed()
     .subscribe((result) => {

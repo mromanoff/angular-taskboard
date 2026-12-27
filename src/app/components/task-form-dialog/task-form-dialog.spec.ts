@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSampleTasks } from '../../data/sample-tasks';
-import { Task } from '../../models/task.model';
+import { Comment, Subtask, Task } from '../../models/task.model';
 import { TaskFormDialog, TaskFormDialogData } from './task-form-dialog';
 
 describe('TaskFormDialog', () => {
@@ -116,5 +116,51 @@ describe('TaskFormDialog', () => {
 
     expect(dialog.subtasks().map((s) => s.title)).toEqual(['First step']);
     expect(dialog.comments().map((c) => c.text)).toEqual(['Looks good']);
+  });
+
+  it('saves text that was typed but not added yet', async () => {
+    await open({ mode: 'create' });
+    await type('input[matInput]', 'Write tests');
+    await type('[placeholder="Add a tag"]', 'quality');
+    await type('.add input', 'Cover the dialog');
+    await type('.add textarea', 'Nearly done');
+    await submit();
+
+    const [result] = close.mock.lastCall!;
+    expect(result.tags).toEqual(['quality']);
+    expect(result.subtasks.map((s: Subtask) => s.title)).toEqual(['Cover the dialog']);
+    expect(result.comments.map((c: Comment) => c.text)).toEqual(['Nearly done']);
+  });
+
+  it('asks before closing with unsaved changes', async () => {
+    await open({ mode: 'edit', task: sample() });
+    document.body.append(el);
+    const dialog = fixture.componentInstance;
+    const button = (text: string) =>
+      Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === text)!;
+    expect(dialog.canClose()).toBe(true);
+
+    await type('.add input', 'Not added yet');
+    expect(dialog.canClose()).toBe(false);
+    await fixture.whenStable();
+    expect(el.querySelector('[role="alert"]')?.textContent).toBe('Discard your changes?');
+    expect(document.activeElement).toBe(button('Keep editing'));
+
+    button('Keep editing').click();
+    await fixture.whenStable();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+
+    dialog.canClose();
+    await fixture.whenStable();
+    button('Discard').click();
+    expect(close).toHaveBeenCalledExactlyOnceWith();
+    expect(dialog.canClose()).toBe(true);
+  });
+
+  it('moves to the first field with an error', async () => {
+    await open({ mode: 'create' });
+    document.body.append(el);
+    await submit();
+    expect(document.activeElement).toBe(el.querySelector('input[matInput]'));
   });
 });

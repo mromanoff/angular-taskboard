@@ -5,9 +5,8 @@
 @include cdk.a11y-visually-hidden();
 
 // One set of Material design tokens. Colors come out as light-dark(), so the
-// `color-scheme` set below decides which theme every component uses.
+// `color-scheme` on the root element decides which theme every component uses.
 html {
-  color-scheme: light;
   // Keeps focused items clear of the navigation bar
   scroll-padding-top: 96px;
 
@@ -94,6 +93,14 @@ html {
       container-shape-radius: var(--radius-pill),
     )
   );
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--ink),
+      container-shape: var(--radius-card),
+      supporting-text-color: var(--surface),
+      button-color: var(--surface),
+    )
+  );
   @include mat.dialog-overrides(
     (
       container-shape: var(--radius-panel),
@@ -102,11 +109,6 @@ html {
       subhead-tracking: -0.02em,
     )
   );
-}
-
-// Overlays such as the task form are attached to body, so the theme class sits there
-body.dark-theme {
-  color-scheme: dark;
 }
 
 html,
@@ -163,4 +165,21 @@ input:focus-visible,
 textarea:focus-visible,
 .mat-mdc-select:focus-visible {
   outline: none;
+}
+
+// On touch screens a small button can be pressed anywhere in the 44px around its middle
+@media (hover: none) {
+  .touch-target {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: 44px;
+      translate: -50% -50%;
+    }
+  }
 }

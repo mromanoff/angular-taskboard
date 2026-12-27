@@ -66,6 +66,13 @@ h3 {
   }
 }
 
+mat-dialog-actions p {
+  margin: 0 auto 0 0;
+  padding-left: 16px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
 @media (max-width: 600px) {
   .row {
     grid-template-columns: minmax(0, 1fr);

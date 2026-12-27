@@ -210,6 +210,11 @@ export class TaskService {
     return this.tasksSignal().length < initialLength;
   }
 
+  /** Puts a deleted task back where it was. */
+  restoreTask(task: Task, index: number): void {
+    this.tasksSignal.update((tasks) => [...tasks.slice(0, index), task, ...tasks.slice(index)]);
+  }
+
   updateTaskStatus(id: string, status: TaskStatus): Task | undefined {
     return this.updateTask(id, { status });
   }

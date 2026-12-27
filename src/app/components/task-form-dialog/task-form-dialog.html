@@ -61,6 +61,7 @@
         }
       </mat-chip-grid>
       <input
+        #tagField
         placeholder="Add a tag"
         [matChipInputFor]="chipGrid"
         [matChipInputSeparatorKeyCodes]="separatorKeys"
@@ -135,6 +136,12 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" mat-dialog-close>Cancel</button>
-  <button mat-flat-button type="submit" form="task-form">{{ submitLabel }}</button>
+  @if (confirmingDiscard()) {
+    <p role="alert">Discard your changes?</p>
+    <button mat-button type="button" (click)="discard()">Discard</button>
+    <button #keepButton mat-flat-button type="button" (click)="keepEditing()">Keep editing</button>
+  } @else {
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" form="task-form">{{ submitLabel }}</button>
+  }
 </mat-dialog-actions>

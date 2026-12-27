@@ -143,6 +143,10 @@ button {
     width: 32px;
     height: 28px;
 
+    @media (hover: none) {
+      width: 42px;
+    }
+
     &[aria-pressed='true'] {
       background: var(--muted);
     }

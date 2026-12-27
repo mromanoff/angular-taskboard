@@ -60,6 +60,7 @@
   <div class="steps">
     @if (task().status === 'in-progress') {
       <button
+        class="touch-target"
         type="button"
         [attr.aria-label]="'Move back to To do: ' + task().title"
         (click)="move.emit('todo')"
@@ -68,6 +69,7 @@
       </button>
     }
     <button
+      class="touch-target"
       type="button"
       [attr.aria-label]="nextStep().label + ': ' + task().title"
       (click)="move.emit(nextStep().status)"
