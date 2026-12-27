@@ -8,17 +8,22 @@ export type StatusFilter = TaskStatus | 'open' | 'all';
 export type DueFilter = 'overdue' | 'soon' | 'all';
 /** A person's id, 'nobody' for tasks without one, or 'all'. */
 export type AssigneeFilter = string;
-export type SortOption =
-  | 'priority-desc'
-  | 'priority-asc'
-  | 'due-date-asc'
-  | 'due-date-desc'
-  | 'created-desc'
-  | 'created-asc';
+export const SORT_OPTIONS = [
+  /** The order of the list itself, which dragging a card changes. */
+  'manual',
+  'priority-desc',
+  'priority-asc',
+  'due-date-asc',
+  'due-date-desc',
+  'created-desc',
+  'created-asc',
+] as const;
+export type SortOption = (typeof SORT_OPTIONS)[number];
 
 // Changing the number leaves boards saved in browsers behind. v2: tasks carry `completedAt`.
 // v3: new sample tasks, which are saved on the first visit and would otherwise never be replaced.
 const STORAGE_KEY = 'angular-taskboard-tasks-v3';
+const SORT_KEY = 'angular-taskboard-sort';
 
 @Injectable({
   providedIn: 'root',
@@ -55,7 +60,7 @@ export class TaskService {
   private readonly filterDueSignal = signal<DueFilter>('all');
   private readonly filterAssigneeSignal = signal<AssigneeFilter>('all');
   private readonly filterTagsSignal = signal<string[]>([]);
-  private readonly sortOptionSignal = signal<SortOption>('priority-desc');
+  private readonly sortOptionSignal = signal<SortOption>(savedSortOption());
   private readonly searchQuerySignal = signal<string>('');
 
   readonly tasks = this.tasksSignal.asReadonly();
@@ -128,38 +133,7 @@ export class TaskService {
       });
     }
 
-    // Apply sorting
-    const sortedTasks = [...tasks];
-    const priorityOrder: Record<TaskPriority, number> = { high: 3, medium: 2, low: 1 };
-
-    switch (sortOption) {
-      case 'priority-desc':
-        sortedTasks.sort((a, b) => priorityOrder[b.priority] - priorityOrder[a.priority]);
-        break;
-      case 'priority-asc':
-        sortedTasks.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
-        break;
-      case 'due-date-asc':
-        sortedTasks.sort((a, b) => {
-          if (!a.dueDate || !b.dueDate) return Number(!a.dueDate) - Number(!b.dueDate);
-          return a.dueDate.getTime() - b.dueDate.getTime();
-        });
-        break;
-      case 'due-date-desc':
-        sortedTasks.sort((a, b) => {
-          if (!a.dueDate || !b.dueDate) return Number(!a.dueDate) - Number(!b.dueDate);
-          return b.dueDate.getTime() - a.dueDate.getTime();
-        });
-        break;
-      case 'created-asc':
-        sortedTasks.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-        break;
-      case 'created-desc':
-        sortedTasks.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-        break;
-    }
-
-    return sortedTasks;
+    return sortTasks(tasks, sortOption);
   });
 
   readonly tasksByStatus = computed(() => {
@@ -241,6 +215,22 @@ export class TaskService {
     return this.updateTask(id, { status });
   }
 
+  /**
+   * Puts a task before another one, or last without one. The board switches to the visitor's own
+   * order for it, starting from the order on screen.
+   */
+  placeTask(id: string, before: string | null): void {
+    this.tasksSignal.update((tasks) => {
+      const task = tasks.find((task) => task.id === id);
+      if (!task || id === before) return tasks;
+      const others = sortTasks(tasks, this.sortOptionSignal()).filter((other) => other !== task);
+      const index = others.findIndex((other) => other.id === before);
+      others.splice(index === -1 ? others.length : index, 0, task);
+      return others;
+    });
+    this.setSortOption('manual');
+  }
+
   setFilterPriority(priority: TaskPriority | 'all'): void {
     this.filterPrioritySignal.set(priority);
   }
@@ -259,6 +249,7 @@ export class TaskService {
 
   setSortOption(option: SortOption): void {
     this.sortOptionSignal.set(option);
+    writeStorage(SORT_KEY, option);
   }
 
   setSearchQuery(query: string): void {
@@ -295,4 +286,38 @@ export class TaskService {
     });
     return Array.from(tagSet).sort();
   });
+}
+
+function savedSortOption(): SortOption {
+  const saved = readStorage(SORT_KEY);
+  return SORT_OPTIONS.find((option) => option === saved) ?? 'priority-desc';
+}
+
+const PRIORITY_ORDER: Record<TaskPriority, number> = { high: 3, medium: 2, low: 1 };
+
+/** Always a new list. Tasks that tie keep the order they had. */
+function sortTasks(tasks: Task[], option: SortOption): Task[] {
+  const sorted = [...tasks];
+  switch (option) {
+    case 'manual':
+      return sorted;
+    case 'priority-desc':
+      return sorted.sort((a, b) => PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority]);
+    case 'priority-asc':
+      return sorted.sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
+    case 'due-date-asc':
+      return sorted.sort((a, b) => {
+        if (!a.dueDate || !b.dueDate) return Number(!a.dueDate) - Number(!b.dueDate);
+        return a.dueDate.getTime() - b.dueDate.getTime();
+      });
+    case 'due-date-desc':
+      return sorted.sort((a, b) => {
+        if (!a.dueDate || !b.dueDate) return Number(!a.dueDate) - Number(!b.dueDate);
+        return b.dueDate.getTime() - a.dueDate.getTime();
+      });
+    case 'created-asc':
+      return sorted.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    case 'created-desc':
+      return sorted.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
 }

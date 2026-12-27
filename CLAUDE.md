@@ -31,5 +31,6 @@ CI runs lint, tests and build on every pull request. Run all three before openin
 - Tasks are read from localStorage by `parseTasks()` in `src/app/services/saved-tasks.ts`, which turns saved dates into real `Date`s and fills in missing values. A new `Task` field has to be added there too, or it is lost on reload.
 - Use `readStorage()` and `writeStorage()` from `src/app/shared` instead of `localStorage`, which throws when the browser blocks it.
 - People are a fixed list in `src/app/data/people.ts`, and a task holds one's id in `assigneeId`. Show them with `app-avatar`; each has a pair of `--person-*` colors.
+- The order of the saved list is the visitor's own order, shown by the "My order" sort. `TaskService.placeTask()` changes it and switches to that sort.
 - `completedAt` is set only by `TaskService` when a task's status changes.
 - Merging to `main` deploys to production on Vercel.

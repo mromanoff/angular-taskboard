@@ -63,18 +63,59 @@ describe('Tasks', () => {
     expect(titles(2)).toContain(task.title);
   });
 
-  it('leaves the task alone when it is dropped back on the same column', () => {
+  it('leaves the task alone when it is dropped back where it was', () => {
     const [task] = service.tasksByStatus().inProgress;
     const list = { data: [task] };
 
     fixture.componentInstance.drop(
-      { previousContainer: list, container: list, previousIndex: 0 } as unknown as CdkDragDrop<
-        Task[]
-      >,
+      {
+        previousContainer: list,
+        container: list,
+        previousIndex: 0,
+        currentIndex: 0,
+      } as unknown as CdkDragDrop<Task[]>,
       'in-progress',
     );
 
     expect(service.tasks()).toContain(task);
+    expect(service.sortOption()).toBe('priority-desc');
+  });
+
+  it('keeps a card where it is dropped in its column, and says the order is yours', async () => {
+    const before = titles(0);
+    const list = { data: service.tasksByStatus().todo };
+    fixture.componentInstance.drop(
+      {
+        previousContainer: list,
+        container: list,
+        previousIndex: 0,
+        currentIndex: 2,
+      } as unknown as CdkDragDrop<Task[]>,
+      'todo',
+    );
+    await fixture.whenStable();
+
+    expect(titles(0)).toEqual([before[1], before[2], before[0], before[3]]);
+    const sort = await loader.getHarness(MatSelectHarness.with({ selector: '.sort *' }));
+    expect(await sort.getValueText()).toBe('My order');
+  });
+
+  it('puts a card from another column where it is dropped once the order is yours', async () => {
+    service.setSortOption('manual');
+    await fixture.whenStable();
+    const { todo, inProgress } = service.tasksByStatus();
+    fixture.componentInstance.drop(
+      {
+        previousContainer: { data: todo },
+        container: { data: inProgress },
+        previousIndex: 0,
+        currentIndex: 1,
+      } as unknown as CdkDragDrop<Task[]>,
+      'in-progress',
+    );
+    await fixture.whenStable();
+
+    expect(titles(1)).toEqual([inProgress[0].title, todo[0].title, inProgress[1].title]);
   });
 
   it('deletes at once, and puts the task back in its place on Undo', async () => {
@@ -223,6 +264,15 @@ describe('Tasks', () => {
     // Already in the last column
     await press(card(), 'ArrowRight');
     expect(titles(2)).toContain('Redesign the checkout page');
+
+    // Up and down move it within the column
+    const place = () => titles(2).indexOf('Redesign the checkout page');
+    const start = place();
+    await press(card(), 'ArrowDown');
+    expect(place()).toBe(start + 1);
+    expect(document.activeElement).toBe(card());
+    for (let i = 0; i <= titles(2).length; i++) await press(card(), 'ArrowUp');
+    expect(place()).toBe(0);
 
     // Arrow keys on a button inside the card don't move it
     await press(card().querySelector('button')!, 'ArrowLeft');

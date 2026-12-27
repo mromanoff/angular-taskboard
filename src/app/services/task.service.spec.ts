@@ -411,6 +411,49 @@ describe('TaskService', () => {
     });
   });
 
+  describe('Own order', () => {
+    const ids = () => service.tasksByStatus().todo.map((task) => task.id);
+
+    it('should start from the order on screen and move only that task', () => {
+      service.setSortOption('due-date-asc');
+      const [first, second, third, fourth] = ids();
+      service.placeTask(fourth, second);
+      expect(service.sortOption()).toBe('manual');
+      expect(ids()).toEqual([first, fourth, second, third]);
+      service.placeTask(first, null);
+      expect(ids()).toEqual([fourth, second, third, first]);
+    });
+
+    it('should leave the tasks a filter hides in their order', () => {
+      service.setSortOption('manual');
+      service.setFilterPriority('low');
+      const [first, second] = ids();
+      const hidden = () => service.tasks().filter((task) => task.priority !== 'low');
+      const before = hidden();
+      service.placeTask(second, first);
+      expect(ids()).toEqual([second, first]);
+      expect(hidden()).toEqual(before);
+    });
+
+    it('should still be there after a reload', () => {
+      const [first, second] = ids();
+      service.placeTask(second, first);
+      const order = ids();
+      TestBed.tick();
+
+      TestBed.resetTestingModule();
+      service = TestBed.inject(TaskService);
+      expect(service.sortOption()).toBe('manual');
+      expect(ids()).toEqual(order);
+    });
+
+    it('should ignore a saved sort option it does not know', () => {
+      mockLocalStorage['angular-taskboard-sort'] = 'by-mood';
+      TestBed.resetTestingModule();
+      expect(TestBed.inject(TaskService).sortOption()).toBe('priority-desc');
+    });
+  });
+
   describe('Task Statistics', () => {
     beforeEach(() => {
       service.getAllTasks().forEach((task) => service.deleteTask(task.id));

@@ -99,9 +99,15 @@ export class Tasks {
   });
 
   drop(event: CdkDragDrop<Task[]>, status: TaskStatus): void {
-    // Order inside a column comes from the sort option, so only a column change counts
-    if (event.previousContainer === event.container) return;
-    this.moveTask(event.previousContainer.data[event.previousIndex], status);
+    const task = event.previousContainer.data[event.previousIndex];
+    const sameColumn = event.previousContainer === event.container;
+    if (sameColumn && event.previousIndex === event.currentIndex) return;
+    if (!sameColumn) this.moveTask(task, status);
+    // Under a sort, a card from another column goes where the sort puts it
+    if (sameColumn || this.sortOption() === 'manual') {
+      const others = event.container.data.filter((other) => other !== task);
+      this.taskService.placeTask(task.id, others[event.currentIndex]?.id ?? null);
+    }
   }
 
   /** Moves a task from a button or key press on its card, which is drawn again in the new column. */
@@ -125,6 +131,20 @@ export class Tasks {
     const status = order[order.indexOf(task.status) + step];
     if (!status) return;
     this.moveFromCard(task, status);
+  }
+
+  /** Up and down arrows on a focused card move it within its column. */
+  reorderByKey(event: Event, task: Task, column: Column, step: 1 | -1): void {
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    const index = column.tasks.indexOf(task) + step;
+    if (index < 0 || index >= column.tasks.length) return;
+    const others = column.tasks.filter((other) => other !== task);
+    this.taskService.placeTask(task.id, others[index]?.id ?? null);
+    this.announcer.announce(
+      `Moved ${task.title} to position ${index + 1} of ${column.tasks.length} in ${column.title}.`,
+    );
+    this.focusCard(task);
   }
 
   private neighborOf(task: Task): Task | undefined {
