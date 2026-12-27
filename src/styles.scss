@@ -74,6 +74,7 @@ html {
     (
       outlined-container-shape: var(--radius-field),
       container-text-tracking: 0,
+      subscript-text-tracking: 0,
       outlined-label-text-tracking: 0,
     )
   );
@@ -165,6 +166,30 @@ input:focus-visible,
 textarea:focus-visible,
 .mat-mdc-select:focus-visible {
   outline: none;
+}
+
+// Every button answers a press and fades its colors at the same pace
+button,
+.mdc-button.mdc-button {
+  transition:
+    scale 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+// Material takes 400ms, so the page stayed dim after a dialog had closed
+.cdk-overlay-backdrop {
+  transition: opacity 150ms var(--ease-out);
+}
+
+.cdk-overlay-backdrop-showing {
+  transition-duration: 200ms;
 }
 
 // On touch screens a small button can be pressed anywhere in the 44px around its middle

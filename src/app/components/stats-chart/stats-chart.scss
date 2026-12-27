@@ -20,7 +20,12 @@ button {
   font: inherit;
   cursor: pointer;
 
-  &:hover,
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ink);
+    }
+  }
+
   &[aria-selected='true'],
   &[aria-pressed='true'] {
     color: var(--ink);
@@ -344,6 +349,17 @@ button {
 // Switching the period or the chart type is quick. Only the first plot of a visit takes its time.
 .entering .lines {
   animation-duration: 700ms;
+}
+
+:host(.instant) {
+  .tabs::before {
+    transition: none;
+  }
+
+  .lines,
+  .bars span {
+    animation: none;
+  }
 }
 
 @keyframes fade {

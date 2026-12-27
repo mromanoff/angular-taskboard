@@ -40,13 +40,16 @@ describe('StatsChart', () => {
     const [week, month] = all('[role=tab]');
     expect(texts('.headline strong')).toEqual(['4']);
 
-    month.click();
+    month.dispatchEvent(new MouseEvent('click', { detail: 1 }));
     await fixture.whenStable();
     expect(texts('.headline strong')).toEqual(['14']);
     expect(month.getAttribute('aria-selected')).toBe('true');
+    expect(el.classList).not.toContain('instant');
 
     await press(month, 'ArrowRight');
     expect(document.activeElement).toBe(week);
+    // Keyboard changes skip the animation
+    expect(el.classList).toContain('instant');
     expect(texts('.headline strong')).toEqual(['4']);
   });
 

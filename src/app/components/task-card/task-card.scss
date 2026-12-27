@@ -12,10 +12,13 @@
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   cursor: grab;
+  transition: border-color 150ms ease;
 }
 
-:host(:hover) {
-  border-color: color-mix(in srgb, var(--ink) 25%, var(--line));
+@media (hover: hover) {
+  :host(:hover) {
+    border-color: color-mix(in srgb, var(--ink) 25%, var(--line));
+  }
 }
 
 :host(:active) {
@@ -114,9 +117,11 @@ button {
   font: inherit;
   cursor: pointer;
 
-  &:hover {
-    background: var(--muted);
-    color: var(--ink);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--muted);
+      color: var(--ink);
+    }
   }
 }
 
@@ -240,8 +245,10 @@ mat-icon {
     background: var(--muted);
     color: var(--ink);
 
-    &:hover {
-      background: color-mix(in srgb, var(--ink) 16%, var(--card));
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in srgb, var(--ink) 16%, var(--card));
+      }
     }
   }
 }
