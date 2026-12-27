@@ -1,5 +1,7 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSampleTasks } from '../../data/sample-tasks';
 import { Comment, Subtask } from '../../models/task.model';
@@ -74,6 +76,7 @@ describe('TaskFormDialog', () => {
       priority: 'medium',
       status: 'todo',
       dueDate: null,
+      assigneeId: null,
       tags: [],
       subtasks: [],
       comments: [],
@@ -92,10 +95,27 @@ describe('TaskFormDialog', () => {
       priority: task.priority,
       status: task.status,
       dueDate: task.dueDate,
+      assigneeId: 'ava',
       tags: task.tags,
       subtasks: task.subtasks,
       comments: task.comments,
     });
+  });
+
+  it('assigns the task to someone, or to nobody', async () => {
+    await open({ mode: 'edit', task: sample() });
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const select = await loader.getHarness(MatSelectHarness.with({ label: 'Assignee' }));
+    expect(await select.getValueText()).toBe('Ava Chen');
+
+    await select.clickOptions({ text: 'Leo Marsh' });
+    expect(el.querySelector('app-avatar')?.textContent).toBe('LM');
+
+    await select.clickOptions({ text: 'Unassigned' });
+    expect(await select.getValueText()).toBe('Unassigned');
+    expect(el.querySelector('app-avatar')).toBeNull();
+    await submit();
+    expect(close.mock.lastCall![0].assigneeId).toBeNull();
   });
 
   it('does not change the original subtasks until the form is submitted', async () => {

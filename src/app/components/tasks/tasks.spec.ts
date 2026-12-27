@@ -171,6 +171,33 @@ describe('Tasks', () => {
     expect(el.querySelector('.clear')).not.toBeNull();
   });
 
+  it('filters by person, and names them on their cards', async () => {
+    const assignee = await loader.getHarness(
+      MatSelectHarness.with({ selector: '[aria-label="Assignee"]' }),
+    );
+    await assignee.clickOptions({ text: 'Leo Marsh' });
+    expect(titles(1)).toEqual(['Add Apple Pay']);
+    const avatars = [...el.querySelectorAll('app-task-card app-avatar')];
+    expect(new Set(avatars.map((avatar) => avatar.getAttribute('aria-label')))).toEqual(
+      new Set(['Assigned to Leo Marsh']),
+    );
+
+    service.addTask({
+      title: 'Up for grabs',
+      description: '',
+      priority: 'low',
+      status: 'todo',
+      dueDate: null,
+    });
+    await assignee.clickOptions({ text: 'Unassigned' });
+    expect(columns().flatMap((_, i) => titles(i))).toEqual(['Up for grabs']);
+    expect(el.querySelector('app-task-card app-avatar')).toBeNull();
+
+    el.querySelector<HTMLButtonElement>('.clear')!.click();
+    await fixture.whenStable();
+    expect(service.filterAssignee()).toBe('all');
+  });
+
   it('shows tags, subtask progress and the comment count on a card', () => {
     const card = columns()[1].querySelector('app-task-card')!;
     expect(Array.from(card.querySelectorAll('.tags li')).map((t) => t.textContent)).toEqual([

@@ -20,6 +20,7 @@ describe('Layout', () => {
       priority: 'high',
       status: 'todo',
       dueDate: null,
+      assigneeId: null,
       tags: [],
       subtasks: [],
       comments: [],

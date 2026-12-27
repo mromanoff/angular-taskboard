@@ -89,6 +89,20 @@
       </mat-select>
     </mat-form-field>
 
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-select
+        aria-label="Assignee"
+        [value]="filterAssignee()"
+        (selectionChange)="setAssignee($event.value)"
+      >
+        <mat-option value="all">Anyone</mat-option>
+        @for (person of people; track person.id) {
+          <mat-option [value]="person.id">{{ person.name }}</mat-option>
+        }
+        <mat-option value="nobody">Unassigned</mat-option>
+      </mat-select>
+    </mat-form-field>
+
     @if (allTags().length > 0) {
       <mat-form-field class="tag-filter" appearance="outline" subscriptSizing="dynamic">
         <mat-select

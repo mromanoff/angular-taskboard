@@ -26,7 +26,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { findPerson, PEOPLE } from '../../data/people';
 import { Comment, Subtask, Task, TaskPriority, TaskStatus } from '../../models/task.model';
+import { Avatar } from '../avatar/avatar';
 
 export interface TaskFormDialogData {
   task?: Task;
@@ -39,6 +41,7 @@ interface TaskFormModel {
   priority: TaskPriority;
   status: TaskStatus;
   dueDate: Date | null;
+  assigneeId: string | null;
 }
 
 export interface TaskFormResult extends TaskFormModel {
@@ -50,6 +53,7 @@ export interface TaskFormResult extends TaskFormModel {
 @Component({
   selector: 'app-task-form-dialog',
   imports: [
+    Avatar,
     DatePipe,
     FormField,
     FormRoot,
@@ -83,6 +87,7 @@ export class TaskFormDialog {
     priority: this.task?.priority ?? 'medium',
     status: this.task?.status ?? 'todo',
     dueDate: this.task?.dueDate ?? null,
+    assigneeId: this.task?.assigneeId ?? null,
   });
 
   protected readonly taskForm = form(
@@ -113,6 +118,9 @@ export class TaskFormDialog {
       },
     },
   );
+
+  protected readonly people = PEOPLE;
+  protected readonly assignee = computed(() => findPerson(this.model().assigneeId));
 
   private readonly tagField = viewChild.required<ElementRef<HTMLInputElement>>('tagField');
   private readonly subtaskField = viewChild.required<ElementRef<HTMLInputElement>>('subtaskField');

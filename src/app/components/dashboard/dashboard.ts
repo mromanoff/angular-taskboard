@@ -7,6 +7,7 @@ import { DueFilter, StatusFilter, TaskService } from '../../services/task.servic
 import { countUp, entrance } from '../../shared/entrance';
 import { GaugePart, ProgressGauge } from '../progress-gauge/progress-gauge';
 import { StatsChart } from '../stats-chart/stats-chart';
+import { Team } from '../team/team';
 import { activityPeriods } from './activity';
 import { daysBetween, Punctuality, taskPace } from './pace';
 
@@ -24,7 +25,7 @@ interface NumberCard {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [DatePipe, MatIconModule, ProgressGauge, RouterLink, StatsChart, TitleCasePipe],
+  imports: [DatePipe, MatIconModule, ProgressGauge, RouterLink, StatsChart, Team, TitleCasePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -154,10 +155,8 @@ export class Dashboard {
   });
 
   /** Sets the board's filters to the tasks behind a number, before its link opens the board. */
-  protected showOnly({ status = 'all', due = 'all' }: NumberCard): void {
-    this.taskService.clearFilters();
-    this.taskService.setFilterStatus(status);
-    this.taskService.setFilterDue(due);
+  protected showOnly({ status, due }: NumberCard): void {
+    this.taskService.showOnly({ status, due });
   }
 
   protected isFaded(status: TaskStatus): boolean {

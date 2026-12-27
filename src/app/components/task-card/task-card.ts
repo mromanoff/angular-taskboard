@@ -2,11 +2,13 @@ import { DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { findPerson } from '../../data/people';
 import { isOverdue, Task, TaskStatus } from '../../models/task.model';
+import { Avatar } from '../avatar/avatar';
 
 @Component({
   selector: 'app-task-card',
-  imports: [DatePipe, TitleCasePipe, MatIconModule, MatTooltipModule],
+  imports: [Avatar, DatePipe, TitleCasePipe, MatIconModule, MatTooltipModule],
   templateUrl: './task-card.html',
   styleUrl: './task-card.scss',
   host: { '[class.done]': "task().status === 'done'" },
@@ -18,6 +20,7 @@ export class TaskCard {
   readonly remove = output<void>();
   readonly move = output<TaskStatus>();
 
+  protected readonly assignee = computed(() => findPerson(this.task().assigneeId));
   protected readonly overdue = computed(() => isOverdue(this.task()));
   protected readonly subtaskCount = computed(() => this.task().subtasks?.length ?? 0);
   protected readonly subtasksDone = computed(

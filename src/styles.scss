@@ -45,6 +45,16 @@ html {
   --low: light-dark(#56615a, #9a9db3);
   --overdue: var(--high);
 
+  // People's avatars: the initials, and the circle behind them. None of them is a status or priority color.
+  --person-blue: light-dark(#1f4a78, #a9cdf5);
+  --person-blue-soft: light-dark(#d5e4f5, #23384f);
+  --person-sand: light-dark(#6a4c12, #ead09a);
+  --person-sand-soft: light-dark(#efe3cd, #463b25);
+  --person-teal: light-dark(#155a59, #93dcd9);
+  --person-teal-soft: light-dark(#cfe9e8, #1d4040);
+  --person-plum: light-dark(#504670, #cbc3e8);
+  --person-plum-soft: light-dark(#e6e2ee, #38344a);
+
   // Lifts white cards off the page. The dark theme has no shadows.
   --shadow:
     0 1px 2px light-dark(rgb(13 53 33 / 0.05), transparent),

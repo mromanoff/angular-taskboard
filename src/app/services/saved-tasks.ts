@@ -1,3 +1,5 @@
+import { findPerson } from '../data/people';
+import { createSampleTasks } from '../data/sample-tasks';
 import {
   Comment,
   Subtask,
@@ -37,6 +39,7 @@ function toTask(saved: SavedRecord): Task[] {
       priority: TASK_PRIORITIES.find((p): p is TaskPriority => p === saved['priority']) ?? 'medium',
       status,
       dueDate: toDate(saved['dueDate']),
+      assigneeId: toAssigneeId(id, saved['assigneeId']),
       createdAt: toDate(saved['createdAt']) ?? new Date(),
       completedAt: status === 'done' ? toDate(saved['completedAt']) : null,
       tags: list(saved['tags']).filter((tag) => typeof tag === 'string'),
@@ -44,6 +47,14 @@ function toTask(saved: SavedRecord): Task[] {
       comments: records(saved['comments']).flatMap(toComment),
     },
   ];
+}
+
+/** Boards saved before tasks had people get the ones the sample tasks have now. */
+function toAssigneeId(taskId: string, saved: unknown): string | null {
+  if (saved === undefined) {
+    return createSampleTasks().find((task) => task.id === taskId)?.assigneeId ?? null;
+  }
+  return typeof saved === 'string' ? (findPerson(saved)?.id ?? null) : null;
 }
 
 function toSubtask({ id, title, completed, createdAt }: SavedRecord): Subtask[] {

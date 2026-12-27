@@ -15,6 +15,16 @@ describe('parseTasks', () => {
     expect(parseTasks('[{"id":')).toBeNull();
   });
 
+  it('gives the sample tasks their people on a board saved before there were any', () => {
+    const assignees = (saved: object) =>
+      parseTasks(JSON.stringify([{ title: 'Task', ...saved }]))!.map((task) => task.assigneeId);
+    expect(assignees({ id: 'task-3' })).toEqual(['ava']);
+    expect(assignees({ id: 'task-3', assigneeId: null })).toEqual([null]);
+    expect(assignees({ id: 'task-3', assigneeId: 'sam' })).toEqual(['sam']);
+    expect(assignees({ id: 'my-own' })).toEqual([null]);
+    expect(assignees({ id: 'task-3', assigneeId: 'stranger' })).toEqual([null]);
+  });
+
   it('leaves out what is not a task and fills in what is missing', () => {
     const saved = [
       null,
@@ -41,6 +51,7 @@ describe('parseTasks', () => {
         priority: 'medium',
         status: 'todo',
         dueDate: null,
+        assigneeId: null,
         createdAt: expect.any(Date),
         completedAt: null,
         tags: [],

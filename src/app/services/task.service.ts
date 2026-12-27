@@ -6,6 +6,8 @@ import { parseTasks } from './saved-tasks';
 
 export type StatusFilter = TaskStatus | 'open' | 'all';
 export type DueFilter = 'overdue' | 'soon' | 'all';
+/** A person's id, 'nobody' for tasks without one, or 'all'. */
+export type AssigneeFilter = string;
 export type SortOption =
   | 'priority-desc'
   | 'priority-asc'
@@ -51,6 +53,7 @@ export class TaskService {
   private readonly filterPrioritySignal = signal<TaskPriority | 'all'>('all');
   private readonly filterStatusSignal = signal<StatusFilter>('all');
   private readonly filterDueSignal = signal<DueFilter>('all');
+  private readonly filterAssigneeSignal = signal<AssigneeFilter>('all');
   private readonly filterTagsSignal = signal<string[]>([]);
   private readonly sortOptionSignal = signal<SortOption>('priority-desc');
   private readonly searchQuerySignal = signal<string>('');
@@ -59,6 +62,7 @@ export class TaskService {
   readonly filterPriority = this.filterPrioritySignal.asReadonly();
   readonly filterStatus = this.filterStatusSignal.asReadonly();
   readonly filterDue = this.filterDueSignal.asReadonly();
+  readonly filterAssignee = this.filterAssigneeSignal.asReadonly();
   readonly filterTags = this.filterTagsSignal.asReadonly();
   readonly sortOption = this.sortOptionSignal.asReadonly();
   readonly searchQuery = this.searchQuerySignal.asReadonly();
@@ -70,6 +74,7 @@ export class TaskService {
         this.filterPrioritySignal() !== 'all',
         this.filterStatusSignal() !== 'all',
         this.filterDueSignal() !== 'all',
+        this.filterAssigneeSignal() !== 'all',
         this.filterTagsSignal().length > 0,
         this.searchQuerySignal().trim() !== '',
       ].filter(Boolean).length,
@@ -81,6 +86,7 @@ export class TaskService {
     const filterPriority = this.filterPrioritySignal();
     const filterStatus = this.filterStatusSignal();
     const filterDue = this.filterDueSignal();
+    const filterAssignee = this.filterAssigneeSignal();
     const filterTags = this.filterTagsSignal();
     const sortOption = this.sortOptionSignal();
     const searchQuery = this.searchQuerySignal().toLowerCase().trim();
@@ -99,6 +105,11 @@ export class TaskService {
     if (filterDue !== 'all') {
       const isDue = filterDue === 'overdue' ? isOverdue : isDueSoon;
       tasks = tasks.filter((task) => isDue(task));
+    }
+
+    if (filterAssignee !== 'all') {
+      const assigneeId = filterAssignee === 'nobody' ? null : filterAssignee;
+      tasks = tasks.filter((task) => (task.assigneeId ?? null) === assigneeId);
     }
 
     // Apply tag filter
@@ -182,6 +193,7 @@ export class TaskService {
       priority: taskData.priority,
       status: taskData.status,
       dueDate: taskData.dueDate,
+      assigneeId: taskData.assigneeId ?? null,
       tags: taskData.tags || [],
       subtasks: taskData.subtasks || [],
       comments: taskData.comments || [],
@@ -241,6 +253,10 @@ export class TaskService {
     this.filterDueSignal.set(due);
   }
 
+  setFilterAssignee(assignee: AssigneeFilter): void {
+    this.filterAssigneeSignal.set(assignee);
+  }
+
   setSortOption(option: SortOption): void {
     this.sortOptionSignal.set(option);
   }
@@ -257,8 +273,17 @@ export class TaskService {
     this.filterPrioritySignal.set('all');
     this.filterStatusSignal.set('all');
     this.filterDueSignal.set('all');
+    this.filterAssigneeSignal.set('all');
     this.filterTagsSignal.set([]);
     this.searchQuerySignal.set('');
+  }
+
+  /** Filters by nothing but these, so a link to the board shows exactly the tasks it counted. */
+  showOnly(filters: { status?: StatusFilter; due?: DueFilter; assignee?: AssigneeFilter }): void {
+    this.clearFilters();
+    this.filterStatusSignal.set(filters.status ?? 'all');
+    this.filterDueSignal.set(filters.due ?? 'all');
+    this.filterAssigneeSignal.set(filters.assignee ?? 'all');
   }
 
   // Get all unique tags from all tasks

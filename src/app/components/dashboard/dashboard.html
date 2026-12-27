@@ -120,22 +120,17 @@
       } @else {
         <p class="empty">Finish a task to see how long your tasks take.</p>
       }
-      <dl>
-        @if (pace().average; as average) {
-          <div>
-            <dt>Average time to finish</dt>
-            <dd>{{ average }}</dd>
-          </div>
-        }
-        @if (pace().oldestOpen; as oldest) {
-          <div>
-            <dt>
-              Oldest open task <span>{{ oldest.title }}</span>
-            </dt>
-            <dd>{{ oldest.age }}</dd>
-          </div>
-        }
-      </dl>
+      @if (pace().average; as average) {
+        <dl>
+          <dt>Average time to finish</dt>
+          <dd>{{ average }}</dd>
+        </dl>
+      }
+    </section>
+
+    <section class="team" aria-labelledby="team-title">
+      <h2 class="card-title" id="team-title">Team</h2>
+      <app-team [entrance]="entrance()" />
     </section>
   </div>
 }

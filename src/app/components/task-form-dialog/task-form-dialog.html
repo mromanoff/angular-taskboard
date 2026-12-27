@@ -20,6 +20,19 @@
 
     <div class="row">
       <mat-form-field appearance="outline">
+        @if (assignee(); as person) {
+          <app-avatar matPrefix [person]="person" />
+        }
+        <mat-label>Assignee</mat-label>
+        <mat-select canSelectNullableOptions [formField]="taskForm.assigneeId">
+          <mat-option [value]="null">Unassigned</mat-option>
+          @for (person of people; track person.id) {
+            <mat-option [value]="person.id">{{ person.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
         <mat-label>Priority</mat-label>
         <mat-select [formField]="taskForm.priority">
           <mat-option value="high">High</mat-option>

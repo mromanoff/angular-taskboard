@@ -53,6 +53,12 @@ describe('TaskService', () => {
       expect(service.getAllTasks().length).toBe(initialCount + 1);
     });
 
+    it('should keep who a new task is assigned to', () => {
+      const task = { title: 'Test', description: '', priority: 'low', status: 'todo' } as const;
+      expect(service.addTask({ ...task, dueDate: null, assigneeId: 'leo' }).assigneeId).toBe('leo');
+      expect(service.addTask({ ...task, dueDate: null }).assigneeId).toBeNull();
+    });
+
     it('should get task by id', () => {
       const newTask = service.addTask({
         title: 'Find Me',

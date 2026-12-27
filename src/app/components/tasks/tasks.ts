@@ -17,8 +17,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { PEOPLE } from '../../data/people';
 import { Task, TaskPriority, TaskStatus } from '../../models/task.model';
-import { DueFilter, SortOption, StatusFilter, TaskService } from '../../services/task.service';
+import {
+  AssigneeFilter,
+  DueFilter,
+  SortOption,
+  StatusFilter,
+  TaskService,
+} from '../../services/task.service';
 import { QuickAdd } from '../quick-add/quick-add';
 import { TaskCard } from '../task-card/task-card';
 import { openTaskForm } from '../task-form-dialog/task-form-dialog';
@@ -65,11 +72,14 @@ export class Tasks {
   protected readonly filterPriority = this.taskService.filterPriority;
   protected readonly filterStatus = this.taskService.filterStatus;
   protected readonly filterDue = this.taskService.filterDue;
+  protected readonly filterAssignee = this.taskService.filterAssignee;
   protected readonly filterTags = this.taskService.filterTags;
   protected readonly sortOption = this.taskService.sortOption;
   protected readonly searchQuery = this.taskService.searchQuery;
   protected readonly allTags = this.taskService.allTags;
   protected readonly activeFilterCount = this.taskService.activeFilterCount;
+
+  protected readonly people = PEOPLE;
 
   /** Only matters on phones, where the filters start folded away. */
   protected readonly filtersOpen = signal(false);
@@ -187,6 +197,10 @@ export class Tasks {
 
   setDue(due: DueFilter): void {
     this.taskService.setFilterDue(due);
+  }
+
+  setAssignee(assignee: AssigneeFilter): void {
+    this.taskService.setFilterAssignee(assignee);
   }
 
   setTags(tags: string[]): void {
