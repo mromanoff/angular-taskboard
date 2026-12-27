@@ -52,6 +52,9 @@ html {
   --radius-field: 14px;
   --radius-pill: 999px;
 
+  // For anything that appears or grows
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   // Material's palettes are tinted, so point its main roles at the neutrals above
   --mat-sys-primary: var(--ink);
   --mat-sys-on-primary: var(--surface);
